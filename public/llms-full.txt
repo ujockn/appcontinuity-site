@@ -1,6 +1,6 @@
 # AppContinuity
 
-> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month.
+> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
 
 AppContinuity works with founders who already have a React app wrapped with Capacitor, people signing in with Supabase Auth, and subscriptions selling on the web through Stripe. The work is wiring RevenueCat into the Capacitor app, mapping Supabase users to RevenueCat customers, connecting Stripe web subscriptions to the same entitlement, and handing over a written sandbox suite — purchase, renewal, cancellation, refund, restore and account switching.
 

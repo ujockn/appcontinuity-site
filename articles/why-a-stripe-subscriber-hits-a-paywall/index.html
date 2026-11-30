@@ -69,7 +69,7 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Why does a Stripe subscriber hit a paywall in a Capacitor iPhone app?",
+        "name": "Why does my Stripe subscriber see a paywall in my Capacitor iOS app?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "A valid Stripe subscription does not unlock an iPhone paywall by itself. The App Store never saw that payment, and until the Supabase user, the Stripe customer, and the RevenueCat app user are attached to one RevenueCat customer, each platform answers “is this person paid?” on its own."
@@ -138,6 +138,9 @@
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</h1>
       <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 29 November 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
       <div class="prose">
         <p>The most common continuity failure we see in this stack is also the one founders describe first: someone pays on the web, opens the iPhone app, and meets a paywall. The web app is sure they are subscribed. The store, RevenueCat, and your Supabase session each have a different idea of who “they” are.</p>
         <p>This piece is about that mismatch in a React app wrapped with Capacitor, signed in through Supabase Auth, and billed on the web through Stripe — and what we learned wiring the same entitlement through RevenueCat, including a sandbox purchase run end to end on an iPad.</p>
@@ -147,7 +150,7 @@
           <h2 id="quick-answers-heading">Quick answers</h2>
           <dl>
             <div>
-              <dt>Why does a Stripe subscriber hit a paywall in a Capacitor iPhone app?</dt>
+              <dt>Why does my Stripe subscriber see a paywall in my Capacitor iOS app?</dt>
               <dd>A valid Stripe subscription does not unlock an iPhone paywall by itself. The App Store never saw that payment, and until the Supabase user, the Stripe customer, and the RevenueCat app user are attached to one RevenueCat customer, each platform answers “is this person paid?” on its own.</dd>
             </div>
             <div>
@@ -250,9 +253,18 @@ if (user) {
           <li>RevenueCat, Capacitor installation: <a href="https://www.revenuecat.com/docs/getting-started/installation/capacitor">https://www.revenuecat.com/docs/getting-started/installation/capacitor</a></li>
         </ul>
       </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
       <div class="article-cta">
         <h2>Book a fit check</h2>
-        <p>If this is the drift you are seeing, tell us about your app. If the stack matches, we will email you to confirm scope. Or work through the free <a href="/checklist/">Capacitor + RevenueCat entitlement checklist</a> first. Related reading: <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions in App Store sandbox and Play internal testing</a>, <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>, and <a href="/articles/play-review-item-could-not-be-found/">why Play review says the item you were attempting to purchase could not be found</a>. Prices for the Continuity Audit, Integration, and Continuity Care are on the site.</p>
+        <p>If this is the drift you are seeing, tell us about your app. If the stack matches, we will email you to confirm scope. Or work through the free <a href="/checklist/">Capacitor + RevenueCat entitlement checklist</a> first.</p>
         <div class="ctas">
           <a class="btn" href="/#contact">Book a fit check</a>
           <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>

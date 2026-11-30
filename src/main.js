@@ -6,7 +6,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Sound } from './audio.js';
 import { scramble, prepare } from './scramble.js';
-import { foundingSpotsRemaining, waitlistEnabled, waitlistNextOpening } from './site-config.js';
+import { waitlistEnabled, waitlistNextOpening } from './site-config.js';
+import { applyAttribution } from './attribution.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,10 +64,6 @@ async function boot() {
 }
 
 function applySiteConfig() {
-  const remaining = Math.max(0, Math.min(3, Number(foundingSpotsRemaining) || 0));
-  const spots = $('#founding-spots');
-  if (spots) spots.textContent = `3 founding spots at $4,900. ${remaining} left.`;
-
   const subject = $('#f-subject');
   const requestType = $('#f-request-type');
   const heading = $('#contact-h');
@@ -151,6 +148,7 @@ function start(world) {
     if (msg) { sound.glitch(); return; }
     const replyTo = $('#f-replyto');
     if (replyTo) replyTo.value = email.value.trim();
+    applyAttribution(form);
     if (FORM_ENDPOINT) {
       try {
         const r = await fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });

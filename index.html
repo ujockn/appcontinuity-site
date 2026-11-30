@@ -134,7 +134,7 @@
         "name": "What is the founding price?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote. The remaining count is listed with the prices above."
+          "text": "For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote."
         }
       }
     ]
@@ -217,6 +217,14 @@
           <li>An Android subscription lapses, but the web app still unlocks everything.</li>
           <li>Refunds, restores and account switches each update a different record.</li>
           <li>Nobody can say which source is right without checking three dashboards.</li>
+        </ul>
+        <p class="note reveal">Technical notes on those failures, and how to test them:</p>
+        <ul class="list list--links reveal">
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
         </ul>
       </div>
     </section>
@@ -317,7 +325,6 @@
           <li>Sandbox acceptance guarantee: if the agreed sandbox acceptance tests do not pass because of our work, we keep working at no extra fee or refund the remaining 50%. This does not cover App Store or Play approval, production purchases, or work outside the written scope.</li>
           <li>Only one Integration is taken at a time, so each project gets focused attention.</li>
         </ul>
-        <p class="note reveal" id="founding-spots">3 founding spots at $4,900. 3 left.</p>
         <p class="note reveal">Integration covers the three deliverables above. It does not include a rebuild, a new backend, or a move to new accounts. Prefer to check yourself first? Use the free <a href="/checklist/">Capacitor + RevenueCat entitlement checklist</a>.</p>
         <div class="ctas reveal">
           <a class="btn" href="#contact" data-fit-cta data-scramble-hover>Book a fit check</a>
@@ -340,6 +347,14 @@
           <input type="hidden" name="_cc" value="contact@appcontinuity.com" />
           <input type="hidden" name="_replyto" id="f-replyto" value="" />
           <input type="hidden" name="request_type" id="f-request-type" value="fit-check" />
+          <input type="hidden" name="utm_source" value="" />
+          <input type="hidden" name="utm_medium" value="" />
+          <input type="hidden" name="utm_campaign" value="" />
+          <input type="hidden" name="utm_content" value="" />
+          <input type="hidden" name="utm_term" value="" />
+          <input type="hidden" name="landing_page" value="" />
+          <input type="hidden" name="referrer" value="" />
+          <input type="hidden" name="submitted_from" value="" />
           <input type="text" name="_honey" id="f-honey" tabindex="-1" autocomplete="off" aria-hidden="true" aria-label="Leave this field empty" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
           <div class="field">
             <label for="f-name">Name</label>
@@ -393,7 +408,7 @@
             </details>
             <details>
               <summary>What is the founding price?</summary>
-              <p>For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote. The remaining count is listed with the prices above.</p>
+              <p>For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
             </details>
           </aside>
         </div>

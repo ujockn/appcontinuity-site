@@ -1,3 +1,5 @@
+import { applyAttribution } from './attribution.js';
+
 const FORM_ENDPOINT = 'https://formsubmit.co/ajax/18f3ff007dd38e25e05f7440c3319c72';
 
 const printBtn = document.getElementById('print-checklist');
@@ -36,6 +38,7 @@ if (!form || !err || !thanks) {
 
     const replyTo = document.getElementById('checklist-replyto');
     if (replyTo) replyTo.value = email.value.trim();
+    applyAttribution(form);
 
     const btn = form.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;

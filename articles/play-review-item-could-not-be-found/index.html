@@ -69,7 +69,7 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Why can Play review say the item could not be found when testers can buy?",
+        "name": "Why does Play review say the item I was attempting to purchase could not be found?",
         "acceptedAnswer": {
           "@type": "Answer",
           "text": "The error appears on Google Play’s purchase sheet, not in a RevenueCat dialog. It is usually a product or offer that Play will not sell to that account in that country, even though the same paywall works for license testers in yours. A reviewer is not on your license-tester list."
@@ -138,6 +138,9 @@
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Why Play review says the item you were attempting to purchase could not be found</h1>
       <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 22 November 2026 · Updated 29 November 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
       <div class="prose">
         <p>The <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">sandbox and Play internal testing article</a> is about proving a purchase with license testers, accelerated renewals, and View Sandbox Data turned on. That test is necessary. It is not the test Google’s reviewer runs. A Capacitor paywall can unlock on your device, then fail Play review with a Broken Functionality rejection and a screenshot of Google’s purchase sheet: “The item that you were attempting to purchase could not be found.”</p>
         <p>This piece is about that gap on this stack — React + Capacitor, Supabase Auth, Stripe on the web, RevenueCat on iPhone and Android — and the checks that catch it before you submit again. Identity, Stripe attach, and webhook handling are covered in the earlier articles. This one is the Play catalog and the purchase the reviewer actually attempts.</p>
@@ -146,7 +149,7 @@
           <h2 id="quick-answers-heading">Quick answers</h2>
           <dl>
             <div>
-              <dt>Why can Play review say the item could not be found when testers can buy?</dt>
+              <dt>Why does Play review say the item I was attempting to purchase could not be found?</dt>
               <dd>The error appears on Google Play’s purchase sheet, not in a RevenueCat dialog. It is usually a product or offer that Play will not sell to that account in that country, even though the same paywall works for license testers in yours. A reviewer is not on your license-tester list.</dd>
             </div>
             <div>
@@ -263,9 +266,18 @@ const purchaseResult = await Purchases.purchasePackage({
           <li>RevenueCat, troubleshooting empty offerings: <a href="https://www.revenuecat.com/docs/offerings/troubleshooting-offerings">https://www.revenuecat.com/docs/offerings/troubleshooting-offerings</a></li>
         </ul>
       </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+        </ul>
+      </nav>
       <div class="article-cta">
         <h2>Book a fit check</h2>
-        <p>If a Play rejection is already blocking a release, start with the free <a href="/checklist/">entitlement checklist</a>, or <a href="/#contact">book a fit check</a> if you want the Integration done on this stack. Related reading: <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions in App Store sandbox and Play internal testing</a>, <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>, and <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a>.</p>
+        <p>If a Play rejection is already blocking a release, start with the free <a href="/checklist/">entitlement checklist</a>, or <a href="/#contact">book a fit check</a> if you want the Integration done on this stack.</p>
         <div class="ctas">
           <a class="btn" href="/#contact">Book a fit check</a>
           <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>

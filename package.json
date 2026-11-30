@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 4173 --strictPort"
+    "preview": "vite preview --port 4173 --strictPort",
+    "indexnow": "node tools/indexnow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

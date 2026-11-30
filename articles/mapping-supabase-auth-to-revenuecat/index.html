@@ -69,10 +69,10 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Which identifier should I pass to RevenueCat logIn?",
+        "name": "How do I map a Supabase Auth user ID to RevenueCat without granting the wrong person’s access?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change."
+          "text": "Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change. Configure RevenueCat once without a hard-coded App User ID, call logIn with user.id after Auth has a session, and call logOut on SIGNED_OUT so the next person on the phone does not inherit premium."
         }
       },
       {
@@ -138,6 +138,9 @@
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</h1>
       <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 29 November 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
       <div class="prose">
         <p>Official RevenueCat docs already cover generic identifying customers. This piece is about the exact stack: a React app wrapped with Capacitor, people signing in with Supabase Auth, subscriptions already on Stripe for the web, and RevenueCat deciding the same entitlement on iPhone and Android — without handing the next person on the phone someone else’s premium.</p>
         <p>It pairs with <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a>: that article is the web-to-app mismatch; this one is the identity wiring that has to be correct first.</p>
@@ -146,8 +149,8 @@
           <h2 id="quick-answers-heading">Quick answers</h2>
           <dl>
             <div>
-              <dt>Which identifier should I pass to RevenueCat logIn?</dt>
-              <dd>Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change.</dd>
+              <dt>How do I map a Supabase Auth user ID to RevenueCat without granting the wrong person’s access?</dt>
+              <dd>Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change. Configure RevenueCat once without a hard-coded App User ID, call logIn with user.id after Auth has a session, and call logOut on SIGNED_OUT so the next person on the phone does not inherit premium.</dd>
             </div>
             <div>
               <dt>What happens if I sign out of Supabase but leave RevenueCat identified?</dt>
@@ -263,9 +266,18 @@ supabase.auth.onAuthStateChange(async (event, session) => {
           <li>Supabase Auth (sessions / <code>onAuthStateChange</code>): <a href="https://supabase.com/docs/guides/auth">https://supabase.com/docs/guides/auth</a></li>
         </ul>
       </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
       <div class="article-cta">
         <h2>Book a fit check</h2>
-        <p>If this identity drift is already live in your app, start with the free <a href="/checklist/">entitlement checklist</a>, or <a href="/#contact">book a fit check</a> if you want the Integration done on this stack. Related reading: <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions in App Store sandbox and Play internal testing</a>, <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a>, <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>, and <a href="/articles/play-review-item-could-not-be-found/">why Play review says the item you were attempting to purchase could not be found</a>.</p>
+        <p>If this identity drift is already live in your app, start with the free <a href="/checklist/">entitlement checklist</a>, or <a href="/#contact">book a fit check</a> if you want the Integration done on this stack.</p>
         <div class="ctas">
           <a class="btn" href="/#contact">Book a fit check</a>
           <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>

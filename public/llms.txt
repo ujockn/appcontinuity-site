@@ -1,6 +1,6 @@
 # AppContinuity
 
-> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month.
+> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
 
 AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supabase, Apple or Google. A free fit check confirms whether the stack matches. Work happens on a branch in the client’s repository; their vendor accounts stay theirs. Only one Integration runs at a time.
 
@@ -15,7 +15,7 @@ AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supa
 ## Guides
 
 - [Capacitor + RevenueCat + Stripe entitlement checklist](https://appcontinuity.com/checklist/): A free, printable checklist (also a PDF) for identity, Stripe sync, entitlements, restores, webhooks, sandbox cases and offline cache.
-- [Pricing](https://appcontinuity.com/#pricing): Continuity Audit $1,250, Integration $6,500 (50% to start, 50% at the sandbox acceptance suite), and Continuity Care $750/month, with a free fit check first.
+- [Pricing](https://appcontinuity.com/#pricing): Continuity Audit $1,250, Integration $6,500 (50% to start, 50% at the sandbox acceptance suite), and Continuity Care $750/month, with a free fit check first. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
 - [Capacitor + RevenueCat + Supabase starter](https://github.com/ujockn/capacitor-revenuecat-supabase-starter): A free, MIT-licensed reference that wires logIn with the Supabase user.id, a webhook Edge Function that writes an RLS-protected entitlements table, a server-side access check, and notes on attaching Stripe web subscriptions.
 
 ## Optional
