@@ -6,6 +6,7 @@
   <title>Why Stripe hits a Capacitor paywall — AppContinuity</title>
   <meta name="description" content="Someone pays on the web, opens the iPhone app, and meets a paywall. How Stripe, RevenueCat, and Supabase Auth get out of sync in a Capacitor app." />
   <link rel="canonical" href="https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -18,6 +19,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-09" />
+  <meta property="article:modified_time" content="2026-11-29" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Why Stripe hits a Capacitor paywall — AppContinuity" />
@@ -32,11 +34,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
     "headline": "Why a Stripe subscriber hits a paywall in your Capacitor iPhone app",
     "description": "Someone pays on the web, opens the iPhone app, and meets a paywall. How Stripe, RevenueCat, and Supabase Auth get out of sync in a Capacitor app.",
     "datePublished": "2026-11-09",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-11-29",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -45,11 +47,67 @@
     "publisher": {
       "@type": "Organization",
       "name": "AppContinuity",
-      "url": "https://appcontinuity.com/"
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
     },
-    "mainEntityOfPage": "https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/"
+    },
     "url": "https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/",
     "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does a Stripe subscriber hit a paywall in a Capacitor iPhone app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A valid Stripe subscription does not unlock an iPhone paywall by itself. The App Store never saw that payment, and until the Supabase user, the Stripe customer, and the RevenueCat app user are attached to one RevenueCat customer, each platform answers “is this person paid?” on its own."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a website checkout create an App Store transaction?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Connecting Stripe web subscriptions to RevenueCat is a separate step from wiring StoreKit or Play Billing. RevenueCat can grant the same entitlement to the same app user only after the Stripe subscription is attached to that user in RevenueCat."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which ID should I use to identify a user in RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the stable Supabase user id with Purchases.logIn, not an email address. Emails can change; the user id does not. Do not hard-code an app user ID into configure — every install would then look like the same customer and share purchases."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should the app decide paid access from a flag on the device?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Cached CustomerInfo is useful for showing the right UI quickly, but it is not a substitute for a server decision keyed to the signed-in Supabase user. If the app can flip a boolean and unlock features, account switching and refunds will drift."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should I run in sandbox before trusting production?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A single successful purchase is not an acceptance suite. Run purchase, web-to-app unlock, renewal, cancellation, refund, restore, and sign-out then sign-in as a different user, and confirm premium does not leak."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -79,11 +137,38 @@
     <article class="article">
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026</p>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 29 November 2026</p>
       <div class="prose">
         <p>The most common continuity failure we see in this stack is also the one founders describe first: someone pays on the web, opens the iPhone app, and meets a paywall. The web app is sure they are subscribed. The store, RevenueCat, and your Supabase session each have a different idea of who “they” are.</p>
         <p>This piece is about that mismatch in a React app wrapped with Capacitor, signed in through Supabase Auth, and billed on the web through Stripe — and what we learned wiring the same entitlement through RevenueCat, including a sandbox purchase run end to end on an iPad.</p>
         <p>For the identity wiring itself — <code>logIn</code> with Supabase <code>user.id</code>, <code>logOut</code> on sign-out, and alias rules — see <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Why does a Stripe subscriber hit a paywall in a Capacitor iPhone app?</dt>
+              <dd>A valid Stripe subscription does not unlock an iPhone paywall by itself. The App Store never saw that payment, and until the Supabase user, the Stripe customer, and the RevenueCat app user are attached to one RevenueCat customer, each platform answers “is this person paid?” on its own.</dd>
+            </div>
+            <div>
+              <dt>Does a website checkout create an App Store transaction?</dt>
+              <dd>No. Connecting Stripe web subscriptions to RevenueCat is a separate step from wiring StoreKit or Play Billing. RevenueCat can grant the same entitlement to the same app user only after the Stripe subscription is attached to that user in RevenueCat.</dd>
+            </div>
+            <div>
+              <dt>Which ID should I use to identify a user in RevenueCat?</dt>
+              <dd>Use the stable Supabase user id with Purchases.logIn, not an email address. Emails can change; the user id does not. Do not hard-code an app user ID into configure — every install would then look like the same customer and share purchases.</dd>
+            </div>
+            <div>
+              <dt>Should the app decide paid access from a flag on the device?</dt>
+              <dd>No. Cached CustomerInfo is useful for showing the right UI quickly, but it is not a substitute for a server decision keyed to the signed-in Supabase user. If the app can flip a boolean and unlock features, account switching and refunds will drift.</dd>
+            </div>
+            <div>
+              <dt>What should I run in sandbox before trusting production?</dt>
+              <dd>A single successful purchase is not an acceptance suite. Run purchase, web-to-app unlock, renewal, cancellation, refund, restore, and sign-out then sign-in as a different user, and confirm premium does not leak.</dd>
+            </div>
+          </dl>
+        </section>
+
 
         <h2>Three answers to “is this person paid?”</h2>
         <p>On the web, paid access usually means “this Supabase user has an active Stripe subscription.” In the Capacitor app, paid access often starts as “RevenueCat says this <code>appUserID</code> has an active entitlement,” and that ID may have been created before anyone signed in.</p>

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://appcontinuity.com/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/about/</loc>
@@ -26,22 +26,30 @@
   </url>
   <url>
     <loc>https://appcontinuity.com/articles/play-review-item-could-not-be-found/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://appcontinuity.com/llms.txt</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://appcontinuity.com/llms-full.txt</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
 </urlset>

@@ -6,6 +6,7 @@
   <title>Play review: item could not be found — AppContinuity</title>
   <meta name="description" content="A RevenueCat paywall that works for license testers can still fail Play review with “item could not be found.” Check regions, offers, and a non-tester buy." />
   <link rel="canonical" href="https://appcontinuity.com/articles/play-review-item-could-not-be-found/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -18,6 +19,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-22" />
+  <meta property="article:modified_time" content="2026-11-29" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Play review: item could not be found — AppContinuity" />
@@ -32,11 +34,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
     "headline": "Why Play review says the item you were attempting to purchase could not be found",
     "description": "A RevenueCat paywall that works for license testers can still fail Play review with “item could not be found.” Check regions, offers, and a non-tester buy.",
     "datePublished": "2026-11-22",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-11-29",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -45,11 +47,67 @@
     "publisher": {
       "@type": "Organization",
       "name": "AppContinuity",
-      "url": "https://appcontinuity.com/"
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
     },
-    "mainEntityOfPage": "https://appcontinuity.com/articles/play-review-item-could-not-be-found/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/play-review-item-could-not-be-found/"
+    },
     "url": "https://appcontinuity.com/articles/play-review-item-could-not-be-found/",
     "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why can Play review say the item could not be found when testers can buy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The error appears on Google Play’s purchase sheet, not in a RevenueCat dialog. It is usually a product or offer that Play will not sell to that account in that country, even though the same paywall works for license testers in yours. A reviewer is not on your license-tester list."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it enough that the yearly plan is available everywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Each base plan has its own region list and prices, and offers can be restricted to a subset of those regions. Confirm every base plan and offer is Active, available in every country you distribute the app, and has a price in each of those countries."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should the paywall sell?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Build the paywall from Purchases.getOfferings() and render only packages on offerings.current.availablePackages. Do not hardcode offer IDs or tokens. If current is null or the list is empty, show a retry — do not show a Subscribe button that will fail."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How should I reproduce the reviewer’s purchase?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use a Google account that is not on your license-tester list, install from the Play Store opt-in link rather than a sideload, and try to buy each package the paywall shows. If the buy succeeds, refund the real charge in Play Console."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can a license-tester screen recording fix a rejection on appeal?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A recording of your own purchase can still be denied, because the reviewer was never on the license-tester path you recorded. Fix the catalog and the paywall first, then submit again."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -79,10 +137,37 @@
     <article class="article">
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Why Play review says the item you were attempting to purchase could not be found</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 22 November 2026</p>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 22 November 2026 · Updated 29 November 2026</p>
       <div class="prose">
         <p>The <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">sandbox and Play internal testing article</a> is about proving a purchase with license testers, accelerated renewals, and View Sandbox Data turned on. That test is necessary. It is not the test Google’s reviewer runs. A Capacitor paywall can unlock on your device, then fail Play review with a Broken Functionality rejection and a screenshot of Google’s purchase sheet: “The item that you were attempting to purchase could not be found.”</p>
         <p>This piece is about that gap on this stack — React + Capacitor, Supabase Auth, Stripe on the web, RevenueCat on iPhone and Android — and the checks that catch it before you submit again. Identity, Stripe attach, and webhook handling are covered in the earlier articles. This one is the Play catalog and the purchase the reviewer actually attempts.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Why can Play review say the item could not be found when testers can buy?</dt>
+              <dd>The error appears on Google Play’s purchase sheet, not in a RevenueCat dialog. It is usually a product or offer that Play will not sell to that account in that country, even though the same paywall works for license testers in yours. A reviewer is not on your license-tester list.</dd>
+            </div>
+            <div>
+              <dt>Is it enough that the yearly plan is available everywhere?</dt>
+              <dd>No. Each base plan has its own region list and prices, and offers can be restricted to a subset of those regions. Confirm every base plan and offer is Active, available in every country you distribute the app, and has a price in each of those countries.</dd>
+            </div>
+            <div>
+              <dt>What should the paywall sell?</dt>
+              <dd>Build the paywall from Purchases.getOfferings() and render only packages on offerings.current.availablePackages. Do not hardcode offer IDs or tokens. If current is null or the list is empty, show a retry — do not show a Subscribe button that will fail.</dd>
+            </div>
+            <div>
+              <dt>How should I reproduce the reviewer’s purchase?</dt>
+              <dd>Use a Google account that is not on your license-tester list, install from the Play Store opt-in link rather than a sideload, and try to buy each package the paywall shows. If the buy succeeds, refund the real charge in Play Console.</dd>
+            </div>
+            <div>
+              <dt>Can a license-tester screen recording fix a rejection on appeal?</dt>
+              <dd>A recording of your own purchase can still be denied, because the reviewer was never on the license-tester path you recorded. Fix the catalog and the paywall first, then submit again.</dd>
+            </div>
+          </dl>
+        </section>
+
 
         <h2>The failure mode</h2>
         <p>The pattern is consistent:</p>

@@ -1,0 +1,45 @@
+# AppContinuity
+
+> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month.
+
+AppContinuity works with founders who already have a React app wrapped with Capacitor, people signing in with Supabase Auth, and subscriptions selling on the web through Stripe. The work is wiring RevenueCat into the Capacitor app, mapping Supabase users to RevenueCat customers, connecting Stripe web subscriptions to the same entitlement, and handing over a written sandbox suite — purchase, renewal, cancellation, refund, restore and account switching.
+
+Work happens on a branch in the client’s repository, using access they grant and can revoke. Their RevenueCat, App Store Connect, Google Play, Stripe and Supabase accounts stay theirs. AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supabase, Apple or Google.
+
+A free fit check is a short email to confirm the stack matches. It is not a call. Replies go out within 1–2 business days. Only one Integration runs at a time.
+
+## Pricing
+
+Prices published on https://appcontinuity.com/#pricing:
+
+- Fit check: free.
+- Continuity Audit: $1,250. A written look at where paid access can drift, and whether Integration is the right next step. If Integration starts within 30 days, this amount is credited in full.
+- Integration: $6,500. RevenueCat integration on iPhone and Android, entitlement sync so Supabase users and Stripe web subscriptions share one entitlement, and a sandbox acceptance test suite, in the client’s repository. Includes 14 days of email support after acceptance. Paid 50% to start and 50% when the sandbox acceptance suite is run together.
+- For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
+- Continuity Care: $750/month, optional, after Integration. Help with entitlements, webhooks, SDK updates, and sandbox tests. Prepaid options: 3 months for $2,025, or 12 months for $8,250.
+
+Sandbox acceptance guarantee: if the agreed sandbox acceptance tests do not pass because of the integration work, the work continues at no extra fee or the remaining half of the Integration fee is refunded. That guarantee does not cover App Store or Play approval, production purchases, or work outside the written scope.
+
+Integration does not include a rebuild, a new backend, a move to new accounts, paywall design, or work on native Swift or Kotlin, Flutter, or React Native apps.
+
+## Articles
+
+- [Why a Stripe subscriber hits a paywall in your Capacitor iPhone app](https://appcontinuity.com/articles/why-a-stripe-subscriber-hits-a-paywall/): A valid Stripe subscription does not unlock an iPhone paywall by itself. Until the Supabase user, the Stripe customer, and the RevenueCat app user are attached to one RevenueCat customer, each platform answers “is this person paid?” on its own. A website checkout does not create an App Store transaction. Identify the user with Purchases.logIn using the stable Supabase user.id, call logOut when the session ends, attach the Stripe subscription to that same RevenueCat customer, and decide access on the server rather than from a device flag.
+- [Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access](https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/): Configure RevenueCat once without a hard-coded App User ID, then logIn with Supabase user.id after Auth has a session. Never use email as the App User ID. On SIGNED_OUT, call logOut so the next person on the phone does not inherit premium. An anonymous id logged in to a custom id may merge (alias); switching from one custom id to another does not merge. Stripe must be attached to the same App User ID the app uses after login.
+- [Refunds, transfers, and which webhook actually updates access](https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/): After every webhook, call GET /subscribers and write entitlements from that snapshot; do not set paid=true from the event name alone. There is no REFUND webhook; refunds arrive as CANCELLATION, typically with cancel_reason CUSTOMER_SUPPORT. A normal cancel should not revoke access before EXPIRATION. TRANSFER fires when a receipt moves between customers, not when an anonymous id is aliased into a custom id. Handlers should be idempotent on event.id.
+- [Testing subscriptions end to end in App Store sandbox and Play internal testing](https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/): Test on a real device with platform RevenueCat API keys, after logIn with the Supabase user.id. App Store sandbox defaults to 1 month = 5 minutes and renews up to 12 times; TestFlight currently renews once a day, up to six times in a week. On Play, a tester on an internal track is charged a real card unless that account is also a license tester. Turn on View Sandbox Data in the RevenueCat dashboard or the transaction can look missing. Cancel does not revoke early; expiration does.
+- [Why Play review says the item you were attempting to purchase could not be found](https://appcontinuity.com/articles/play-review-item-could-not-be-found/): The error appears on Google Play’s purchase sheet (ITEM_UNAVAILABLE), not in a RevenueCat dialog. A reviewer is not a license tester. Each base plan and offer has its own country list. Build the paywall only from packages returned by Purchases.getOfferings(). Reproduce with a non-license-tester account installed from the Play opt-in link, and refund the real charge if it succeeds. A license-tester recording does not prove a regular Play account in another country can buy.
+
+## Guides
+
+- [Capacitor + RevenueCat + Stripe entitlement checklist](https://appcontinuity.com/checklist/): A free, ungated, printable checklist (40 checks, 7 sections, about 45 minutes) covering App User IDs and aliasing with Supabase Auth, Stripe-to-RevenueCat syncing, entitlement gating, restores, webhooks, sandbox cases and offline cache. Also available as a PDF: https://appcontinuity.com/checklist/capacitor-revenuecat-stripe-entitlement-checklist.pdf
+- [Pricing](https://appcontinuity.com/#pricing): The public prices and terms listed in the Pricing section above, including the sandbox acceptance guarantee.
+- [Capacitor + RevenueCat + Supabase starter](https://github.com/ujockn/capacitor-revenuecat-supabase-starter): A free, MIT-licensed working reference: logIn with the Supabase user.id and logOut on sign-out, a RevenueCat webhook Edge Function that writes an RLS-protected entitlements table (idempotent, including refunds and transfers), a server-side access check, and notes on attaching Stripe web subscriptions.
+
+## Optional
+
+- [About AppContinuity](https://appcontinuity.com/about/): A longer description of the solo developer service, the sandbox acceptance guarantee, and independence from the vendors named above.
+- [Articles index](https://appcontinuity.com/articles/): The five technical notes on this stack, plus links to the checklist and the starter repo.
+- [Home](https://appcontinuity.com/): Service overview, process, prices, and the fit-check form.
+- [Privacy policy](https://appcontinuity.com/privacy/): How AppContinuity handles fit-check form data, contact email, and hosting. No ads and no sale of personal data.
+- [Contact](mailto:contact@appcontinuity.com): contact@appcontinuity.com for questions that are not a fit check.

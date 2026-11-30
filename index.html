@@ -6,6 +6,7 @@
   <title>RevenueCat integration for Capacitor — AppContinuity</title>
   <meta name="description" content="RevenueCat integration for React/Capacitor apps with Supabase and Stripe. Paid access matches on web, iPhone and Android." />
   <link rel="canonical" href="https://appcontinuity.com/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -31,21 +32,27 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "https://appcontinuity.com/#organization",
     "name": "AppContinuity",
     "url": "https://appcontinuity.com/",
     "email": "contact@appcontinuity.com",
+    "logo": "https://appcontinuity.com/icon-512.png",
+    "image": "https://appcontinuity.com/og.png",
     "description": "RevenueCat integration and acceptance testing for React/Capacitor apps with Supabase login and Stripe web subscriptions."
   }
   </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    "@type": ["ProfessionalService", "Service"],
+    "@id": "https://appcontinuity.com/#service",
     "name": "AppContinuity",
     "url": "https://appcontinuity.com/",
     "email": "contact@appcontinuity.com",
     "description": "Fixed-scope RevenueCat integration and acceptance testing for React/Capacitor apps with Supabase login and Stripe web subscriptions.",
     "areaServed": "Worldwide",
+    "serviceType": "RevenueCat integration for React/Capacitor apps",
+    "provider": { "@id": "https://appcontinuity.com/#organization" },
     "offers": [
       {
         "@type": "Offer",
@@ -73,8 +80,62 @@
         "name": "Continuity Care",
         "price": "750",
         "priceCurrency": "USD",
-        "unitText": "MONTH",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "750",
+          "priceCurrency": "USD",
+          "unitText": "MONTH"
+        },
         "description": "Optional monthly help with entitlements, webhooks, SDK updates, and sandbox tests after Integration. Prepaid options: 3 months for $2,025 or 12 months for $8,250."
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How quickly will you reply?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Within 1–2 business days, with a short email about whether the stack matches. The fit check is free and is not a call."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What access do you need?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "None for the fit check. If we later agree to an Audit or Integration, we use temporary repository and dashboard access you grant and can revoke. Your RevenueCat, Stripe, Supabase, and store accounts stay yours."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is acceptance a live store purchase?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Acceptance is a sandbox test suite we run with you. App Store or Play approval is not included and is not guaranteed."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is not included?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Rebuilds, new backends, moving you onto new vendor accounts, paywall design, and work on native, Flutter, or React Native apps."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the founding price?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote. The remaining count is listed with the prices above."
+        }
       }
     ]
   }

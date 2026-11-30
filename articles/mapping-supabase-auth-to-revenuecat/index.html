@@ -6,6 +6,7 @@
   <title>Map Supabase user IDs to RevenueCat — AppContinuity</title>
   <meta name="description" content="Wire Supabase Auth user.id to RevenueCat logIn and logOut so account switches do not hand the next person someone else’s premium." />
   <link rel="canonical" href="https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -18,6 +19,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-09" />
+  <meta property="article:modified_time" content="2026-11-29" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Map Supabase user IDs to RevenueCat — AppContinuity" />
@@ -32,11 +34,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
     "headline": "Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access",
     "description": "Wire Supabase Auth user.id to RevenueCat logIn and logOut so account switches do not hand the next person someone else’s premium.",
     "datePublished": "2026-11-09",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-11-29",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -45,11 +47,67 @@
     "publisher": {
       "@type": "Organization",
       "name": "AppContinuity",
-      "url": "https://appcontinuity.com/"
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
     },
-    "mainEntityOfPage": "https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/"
+    },
     "url": "https://appcontinuity.com/articles/mapping-supabase-auth-to-revenuecat/",
     "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which identifier should I pass to RevenueCat logIn?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if I sign out of Supabase but leave RevenueCat identified?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The SDK can still report the previous customer’s entitlements, so the next person on the phone can inherit premium. On SIGNED_OUT, call Purchases.logOut() so RevenueCat creates a fresh anonymous id."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does logIn always merge the previous customer into the new one?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Only when the current id is anonymous and you logIn with a custom id. When the current id is already a custom id and you logIn with a different custom id, RevenueCat logs out the current custom id and logs in the new one — no merge."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why can a signed-in Supabase user still hit a paywall after a Stripe payment?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Importing a Stripe subscription into RevenueCat only unlocks the Capacitor app if the Purchases SDK is identified with the same App User ID you attached the Stripe purchase to. If Stripe was attached to an anonymous id or an email string, the signed-in user will still hit a paywall."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should the API trust a client-side premium flag or cached CustomerInfo?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. After identity is correct, access is still whether the entitlement is active for that user — not “Supabase session exists” and not a boolean in AsyncStorage. Treat client cache as UX, not as the authority your API trusts."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -79,10 +137,37 @@
     <article class="article">
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026</p>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 29 November 2026</p>
       <div class="prose">
         <p>Official RevenueCat docs already cover generic identifying customers. This piece is about the exact stack: a React app wrapped with Capacitor, people signing in with Supabase Auth, subscriptions already on Stripe for the web, and RevenueCat deciding the same entitlement on iPhone and Android — without handing the next person on the phone someone else’s premium.</p>
         <p>It pairs with <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a>: that article is the web-to-app mismatch; this one is the identity wiring that has to be correct first.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Which identifier should I pass to RevenueCat logIn?</dt>
+              <dd>Use Supabase user.id, the stable Auth UUID — not an email or a display name. RevenueCat advises against emails as App User IDs, and Supabase emails can change.</dd>
+            </div>
+            <div>
+              <dt>What happens if I sign out of Supabase but leave RevenueCat identified?</dt>
+              <dd>The SDK can still report the previous customer’s entitlements, so the next person on the phone can inherit premium. On SIGNED_OUT, call Purchases.logOut() so RevenueCat creates a fresh anonymous id.</dd>
+            </div>
+            <div>
+              <dt>Does logIn always merge the previous customer into the new one?</dt>
+              <dd>Only when the current id is anonymous and you logIn with a custom id. When the current id is already a custom id and you logIn with a different custom id, RevenueCat logs out the current custom id and logs in the new one — no merge.</dd>
+            </div>
+            <div>
+              <dt>Why can a signed-in Supabase user still hit a paywall after a Stripe payment?</dt>
+              <dd>Importing a Stripe subscription into RevenueCat only unlocks the Capacitor app if the Purchases SDK is identified with the same App User ID you attached the Stripe purchase to. If Stripe was attached to an anonymous id or an email string, the signed-in user will still hit a paywall.</dd>
+            </div>
+            <div>
+              <dt>Should the API trust a client-side premium flag or cached CustomerInfo?</dt>
+              <dd>No. After identity is correct, access is still whether the entitlement is active for that user — not “Supabase session exists” and not a boolean in AsyncStorage. Treat client cache as UX, not as the authority your API trusts.</dd>
+            </div>
+          </dl>
+        </section>
+
 
         <h2>The failure mode</h2>
         <p>You configure RevenueCat early. A <code>$RCAnonymousID:…</code> appears. Someone buys, or a Stripe subscription is later attached to the wrong id. Or you call <code>logIn</code> with an email. Or you sign out of Supabase and leave RevenueCat identified. The next session still looks “paid.” Support hears about it before your dashboards agree.</p>

@@ -6,6 +6,7 @@
   <title>Refunds, transfers, and webhooks — AppContinuity</title>
   <meta name="description" content="Which RevenueCat webhook should update paid access after a refund or transfer, and why you re-fetch the subscriber." />
   <link rel="canonical" href="https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -18,6 +19,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:modified_time" content="2026-11-29" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Refunds, transfers, and webhooks — AppContinuity" />
@@ -32,11 +34,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
     "headline": "Refunds, transfers, and which webhook actually updates access",
     "description": "Which RevenueCat webhook should update paid access after a refund or transfer, and why you re-fetch the subscriber.",
     "datePublished": "2026-11-10",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-11-29",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -45,11 +47,67 @@
     "publisher": {
       "@type": "Organization",
       "name": "AppContinuity",
-      "url": "https://appcontinuity.com/"
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
     },
-    "mainEntityOfPage": "https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/"
+    },
     "url": "https://appcontinuity.com/articles/refunds-transfers-and-which-webhook-updates-access/",
     "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is there a RevenueCat REFUND webhook?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There is no REFUND event type in current webhooks. Refunds arrive as CANCELLATION, typically with cancel_reason: CUSTOMER_SUPPORT, and only when the latest subscription period is refunded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I change the Supabase entitlement row from the webhook event name alone?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. After every webhook, call GET /subscribers and write entitlements from that subscriber state. Event payloads are not a uniform snapshot."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a cancellation immediately revoke access?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not a normal cancel. For CANCELLATION with a reason such as UNSUBSCRIBE, store “won’t renew” and do not revoke early; access stays until EXPIRATION. Do not revoke on SUBSCRIPTION_PAUSED either."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When does a TRANSFER webhook fire?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "TRANSFER fires when a receipt moves between customers, and is delivered only for the destination user, with both transferred_from and transferred_to in the body. An anonymous user later logged in with a custom id is an alias, not a transfer — you will not get a TRANSFER webhook."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How should the webhook handler survive retries?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use event.id as an idempotency key — RevenueCat retries reuse the same id — and re-fetch subscriber state for every affected id, including aliases and both sides of a transfer, before writing the Supabase row."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -79,10 +137,37 @@
     <article class="article">
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Refunds, transfers, and which webhook actually updates access</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 10 November 2026</p>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 10 November 2026 · Updated 29 November 2026</p>
       <div class="prose">
         <p>Official RevenueCat docs already list every webhook event type. This piece is about the exact stack — React + Capacitor, Supabase Auth, Stripe on the web, RevenueCat on iPhone and Android — and the narrow question founders hit after the first successful purchase: <strong>which event should change “is this person paid?” in your database</strong>, especially when money moves backward (a refund) or sideways (a transfer or alias).</p>
         <p>It follows <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a> and <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>. Those cover attaching the web subscription and identifying the signed-in user. This one is the webhook file you write after that.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Is there a RevenueCat REFUND webhook?</dt>
+              <dd>No. There is no REFUND event type in current webhooks. Refunds arrive as CANCELLATION, typically with cancel_reason: CUSTOMER_SUPPORT, and only when the latest subscription period is refunded.</dd>
+            </div>
+            <div>
+              <dt>Should I change the Supabase entitlement row from the webhook event name alone?</dt>
+              <dd>No. After every webhook, call GET /subscribers and write entitlements from that subscriber state. Event payloads are not a uniform snapshot.</dd>
+            </div>
+            <div>
+              <dt>Does a cancellation immediately revoke access?</dt>
+              <dd>Not a normal cancel. For CANCELLATION with a reason such as UNSUBSCRIBE, store “won’t renew” and do not revoke early; access stays until EXPIRATION. Do not revoke on SUBSCRIPTION_PAUSED either.</dd>
+            </div>
+            <div>
+              <dt>When does a TRANSFER webhook fire?</dt>
+              <dd>TRANSFER fires when a receipt moves between customers, and is delivered only for the destination user, with both transferred_from and transferred_to in the body. An anonymous user later logged in with a custom id is an alias, not a transfer — you will not get a TRANSFER webhook.</dd>
+            </div>
+            <div>
+              <dt>How should the webhook handler survive retries?</dt>
+              <dd>Use event.id as an idempotency key — RevenueCat retries reuse the same id — and re-fetch subscriber state for every affected id, including aliases and both sides of a transfer, before writing the Supabase row.</dd>
+            </div>
+          </dl>
+        </section>
+
 
         <h2>The failure mode</h2>
         <p>You handled <code>INITIAL_PURCHASE</code> and maybe <code>RENEWAL</code>. Production looks fine for a week. Then one of these shows up:</p>

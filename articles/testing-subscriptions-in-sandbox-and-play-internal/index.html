@@ -6,6 +6,7 @@
   <title>Sandbox and Play test purchases — AppContinuity</title>
   <meta name="description" content="How to test Capacitor + RevenueCat subscriptions on a real iPhone or iPad in App Store sandbox, and on Android in Play internal testing." />
   <link rel="canonical" href="https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
   <meta name="color-scheme" content="dark" />
 
@@ -18,6 +19,7 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-11" />
+  <meta property="article:modified_time" content="2026-11-29" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sandbox and Play test purchases — AppContinuity" />
@@ -32,11 +34,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "TechArticle",
     "headline": "Testing subscriptions end to end in App Store sandbox and Play internal testing",
     "description": "How to test Capacitor + RevenueCat subscriptions on a real iPhone or iPad in App Store sandbox, and on Android in Play internal testing.",
     "datePublished": "2026-11-11",
-    "dateModified": "2026-11-25",
+    "dateModified": "2026-11-29",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -45,11 +47,67 @@
     "publisher": {
       "@type": "Organization",
       "name": "AppContinuity",
-      "url": "https://appcontinuity.com/"
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
     },
-    "mainEntityOfPage": "https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/"
+    },
     "url": "https://appcontinuity.com/articles/testing-subscriptions-in-sandbox-and-play-internal/",
     "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is a Test Store or Simulator purchase enough before launch?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. RevenueCat’s Test Store never talks to App Store or Play Billing, and StoreKit Testing in Xcode is a local environment. Cancel and refund actions you trigger there are not stored in the receipt and will not appear in the RevenueCat dashboard."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How fast do App Store sandbox subscriptions renew?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "By default, a sandbox account uses a speed of 1 month = 5 minutes (1 week = 3 minutes, 1 year = 1 hour). Subscriptions automatically renew up to 12 times, and auto-renewal turns off on the thirteenth attempt. Do not use TestFlight when you need that schedule; TestFlight currently renews once a day, up to six times in a week."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will a Play internal test purchase charge a real card?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, unless that Google account is also a license tester. Being on the internal track is not enough to avoid a real charge. License testers get test payment methods and the accelerated renewal schedule."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why might a sandbox purchase look missing in RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Turn on View Sandbox Data in the dashboard. There is no separate sandbox customer; the same App User ID can hold sandbox and production receipts, and the toggle only changes which purchases the overview shows."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does canceling in sandbox immediately revoke access?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You should see CANCELLATION, but access should remain until EXPIRATION at the end of the current (short) period — the same rule as production."
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -79,10 +137,37 @@
     <article class="article">
       <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
       <h1>Testing subscriptions end to end in App Store sandbox and Play internal testing</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 11 November 2026</p>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 11 November 2026 · Updated 29 November 2026</p>
       <div class="prose">
         <p>Official Apple, Google, and RevenueCat docs already cover sandbox testers and renewal timers. This piece is about the exact stack — React + Capacitor, Supabase Auth, Stripe on the web, RevenueCat on iPhone and Android — and the test founders skip after the first successful <code>purchase()</code> call: proving the store path on a real device, watching an accelerated renewal, and confirming the same App User ID in the RevenueCat dashboard before you trust production.</p>
         <p>It follows <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a>, <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>, and <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>. Those cover attaching the web subscription, identifying the signed-in user, and the webhook file. This one is the device session that proves those pieces still agree after a real store purchase.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Is a Test Store or Simulator purchase enough before launch?</dt>
+              <dd>No. RevenueCat’s Test Store never talks to App Store or Play Billing, and StoreKit Testing in Xcode is a local environment. Cancel and refund actions you trigger there are not stored in the receipt and will not appear in the RevenueCat dashboard.</dd>
+            </div>
+            <div>
+              <dt>How fast do App Store sandbox subscriptions renew?</dt>
+              <dd>By default, a sandbox account uses a speed of 1 month = 5 minutes (1 week = 3 minutes, 1 year = 1 hour). Subscriptions automatically renew up to 12 times, and auto-renewal turns off on the thirteenth attempt. Do not use TestFlight when you need that schedule; TestFlight currently renews once a day, up to six times in a week.</dd>
+            </div>
+            <div>
+              <dt>Will a Play internal test purchase charge a real card?</dt>
+              <dd>Yes, unless that Google account is also a license tester. Being on the internal track is not enough to avoid a real charge. License testers get test payment methods and the accelerated renewal schedule.</dd>
+            </div>
+            <div>
+              <dt>Why might a sandbox purchase look missing in RevenueCat?</dt>
+              <dd>Turn on View Sandbox Data in the dashboard. There is no separate sandbox customer; the same App User ID can hold sandbox and production receipts, and the toggle only changes which purchases the overview shows.</dd>
+            </div>
+            <div>
+              <dt>Does canceling in sandbox immediately revoke access?</dt>
+              <dd>No. You should see CANCELLATION, but access should remain until EXPIRATION at the end of the current (short) period — the same rule as production.</dd>
+            </div>
+          </dl>
+        </section>
+
 
         <h2>The failure mode</h2>
         <p>You bought a monthly product in RevenueCat’s Test Store, or in the iOS Simulator with a StoreKit configuration file, and the paywall unlocked. That is useful during development. It is not the same as a store purchase:</p>
