@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Same premium access on web, iPhone and Android with Stripe + RevenueCat — AppContinuity</title>
+  <meta name="description" content="How to give one Supabase user the same premium access on web, iPhone and Android with Stripe and RevenueCat, and how to fix the wrong subscription showing after an account switch." />
+  <link rel="canonical" href="https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
+  <meta name="theme-color" content="#05070d" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AppContinuity" />
+  <meta property="og:url" content="https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/" />
+  <meta property="og:title" content="Same premium access on web, iPhone and Android with Stripe + RevenueCat" />
+  <meta property="og:description" content="How to give one Supabase user the same premium access on web, iPhone and Android with Stripe and RevenueCat, and how to fix the wrong subscription showing after an account switch." />
+  <meta property="og:image" content="https://appcontinuity.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-05" />
+  <meta property="article:modified_time" content="2026-12-05" />
+  <meta property="article:author" content="AppContinuity" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Same premium access on web, iPhone and Android with Stripe + RevenueCat" />
+  <meta name="twitter:description" content="How to give one Supabase user the same premium access on web, iPhone and Android with Stripe and RevenueCat, and how to fix the wrong subscription showing after an account switch." />
+  <meta name="twitter:image" content="https://appcontinuity.com/og.png" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to give a user the same premium access on web, iPhone and Android with Stripe and RevenueCat, and fix the wrong subscription after an account switch",
+    "description": "How to give one Supabase user the same premium access on web, iPhone and Android with Stripe and RevenueCat, and how to fix the wrong subscription showing after an account switch.",
+    "datePublished": "2026-12-05",
+    "dateModified": "2026-12-05",
+    "author": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/"
+    },
+    "url": "https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/",
+    "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I give a user the same premium access on web, iPhone and Android with Stripe and RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use one RevenueCat App User ID per person, the Supabase user id, on every platform, and one entitlement. Get the Stripe subscription into RevenueCat under that App User ID, either by selling through RevenueCat’s Stripe-backed web purchase flows or Web SDK, or by posting the Stripe subscription to POST /v1/receipts with app_user_id set to the Supabase user id. Then call Purchases.logIn with that same id in the Capacitor app and check the same entitlement on every platform."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a Stripe subscription show up in the iPhone app automatically?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Only for the App User ID it was attached to. RevenueCat’s docs say a Stripe subscription is honored in the app only if the Purchases SDK is configured with the same App User ID, and that the customer cannot restore a Stripe purchase from the app the way they can restore an App Store purchase."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which App User ID should I use with Supabase Auth?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the Supabase user.id. RevenueCat recommends a non-guessable ID such as a UUID, at most 100 characters, and advises against email addresses. Never hard-code a string, because every install would then share purchases."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does the wrong subscription show after an account switch?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The usual causes are an SDK that is still identified as the previous user, a Stripe subscription attached to an anonymous or email-based App User ID, a store receipt transferred by RevenueCat’s restore behavior, or purchases that stayed on an anonymous profile. Switch identity with logIn, call logOut on sign-out, attach Stripe under the Supabase user id, and choose the restore behavior on purpose."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I have to call logOut before logging in as a different user?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. RevenueCat says that to switch from one custom App User ID to another you can call logIn directly, without logOut first. Call logOut when the user signs out of your app; that creates a new anonymous App User ID for the logged-out state."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How quickly does a Stripe cancellation reach RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For Stripe purchases you post yourself, RevenueCat’s docs say a cancellation may take up to two hours to be reflected, and re-posting the same subscription updates it immediately. Treat the client as a cache and let your server re-read the subscriber before it changes access."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Give a Supabase user the same premium access on web, iPhone and Android with Stripe and RevenueCat",
+    "description": "Attach a Stripe web subscription to the Supabase user’s RevenueCat App User ID so one entitlement unlocks web, iPhone and Android.",
+    "totalTime": "PT2H",
+    "mainEntityOfPage": "https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/",
+    "url": "https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Create a Stripe config in RevenueCat and map products to one entitlement",
+        "text": "Connect your Stripe account, create a Stripe web config in the RevenueCat project, import the Stripe products, and attach them to the single entitlement your apps check."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Carry the Supabase user id through Stripe Checkout",
+        "text": "Put the Supabase user id in the Checkout Session’s client_reference_id or in subscription_data.metadata so the webhook handler knows which App User ID to use."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Send the Stripe subscription to RevenueCat with the same App User ID",
+        "text": "After customer.subscription.created, post the Stripe subscription id as fetch_token and the Supabase user id as app_user_id to POST /v1/receipts with X-Platform: stripe."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Identify the same user in the Capacitor app",
+        "text": "Configure Purchases once, call Purchases.logIn with the Supabase user id after sign-in, and call Purchases.logOut when the Supabase session ends."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Check the same entitlement on every platform",
+        "text": "Read customerInfo.entitlements.active for the one entitlement in the Capacitor app and the web app, and make your server re-read the subscriber before it changes access."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Run the account-switch cases in sandbox",
+        "text": "Sign in as user A, then user B, on the same device and confirm B never sees A’s subscription."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="AppContinuity, home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="16" cy="16" r="4.2" fill="#7cf2d0"/><circle cx="16" cy="5" r="2" fill="currentColor"/><circle cx="25.5" cy="21.5" r="2" fill="currentColor"/><circle cx="6.5" cy="21.5" r="2" fill="currentColor"/></svg>
+      <span>AppContinuity</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="/#problem">Problem</a>
+      <a href="/#scope">Scope</a>
+      <a href="/#process">Process</a>
+      <a href="/#fit">Fit</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/articles/" aria-current="page">Articles</a>
+      <a href="/checklist/">Checklist</a>
+      <a href="/about/">About</a>
+      <a href="/#contact-us">Contact</a>
+    </nav>
+    <div class="top__actions">
+      <a class="btn btn--small" href="/#contact">Book a fit check</a>
+    </div>
+  </header>
+  <main id="main" class="article-main">
+    <article class="article">
+      <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
+      <h1>Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</h1>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 5 December 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
+      <div class="prose">
+        <p>Official RevenueCat docs explain each piece. This piece joins them for one stack — React + Capacitor, Supabase Auth, Stripe on the web, RevenueCat on iPhone and Android — and answers the two questions that come next in support: <strong>why does a paying customer meet a paywall on another platform</strong>, and <strong>why does the wrong person’s subscription show up after someone switches accounts</strong>. We checked every RevenueCat behavior below against RevenueCat’s current documentation on 5 December 2026; where the docs are silent, we say so.</p>
+        <p>It builds on <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a Capacitor paywall</a> and <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>, and it is the architecture view that sits above them. The first-party checks are in the free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a>.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>How do I give a user the same premium access on web, iPhone and Android with Stripe and RevenueCat?</dt>
+              <dd>Use one RevenueCat App User ID per person, the Supabase user id, on every platform, and one entitlement. Get the Stripe subscription into RevenueCat under that App User ID, either by selling through RevenueCat’s Stripe-backed web purchase flows or Web SDK, or by posting the Stripe subscription to POST /v1/receipts with app_user_id set to the Supabase user id. Then call Purchases.logIn with that same id in the Capacitor app and check the same entitlement on every platform.</dd>
+            </div>
+            <div>
+              <dt>Does a Stripe subscription show up in the iPhone app automatically?</dt>
+              <dd>Only for the App User ID it was attached to. RevenueCat’s docs say a Stripe subscription is honored in the app only if the Purchases SDK is configured with the same App User ID, and that the customer cannot restore a Stripe purchase from the app the way they can restore an App Store purchase.</dd>
+            </div>
+            <div>
+              <dt>Which App User ID should I use with Supabase Auth?</dt>
+              <dd>Use the Supabase user.id. RevenueCat recommends a non-guessable ID such as a UUID, at most 100 characters, and advises against email addresses. Never hard-code a string, because every install would then share purchases.</dd>
+            </div>
+            <div>
+              <dt>Why does the wrong subscription show after an account switch?</dt>
+              <dd>The usual causes are an SDK that is still identified as the previous user, a Stripe subscription attached to an anonymous or email-based App User ID, a store receipt transferred by RevenueCat’s restore behavior, or purchases that stayed on an anonymous profile. Switch identity with logIn, call logOut on sign-out, attach Stripe under the Supabase user id, and choose the restore behavior on purpose.</dd>
+            </div>
+            <div>
+              <dt>Do I have to call logOut before logging in as a different user?</dt>
+              <dd>No. RevenueCat says that to switch from one custom App User ID to another you can call logIn directly, without logOut first. Call logOut when the user signs out of your app; that creates a new anonymous App User ID for the logged-out state.</dd>
+            </div>
+            <div>
+              <dt>How quickly does a Stripe cancellation reach RevenueCat?</dt>
+              <dd>For Stripe purchases you post yourself, RevenueCat’s docs say a cancellation may take up to two hours to be reflected, and re-posting the same subscription updates it immediately. Treat the client as a cache and let your server re-read the subscriber before it changes access.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <h2>The rule: one person, one App User ID, one entitlement</h2>
+        <p>RevenueCat’s identifying-customers guide is the foundation: App User IDs are case-sensitive and scoped to a whole project, and <strong>a user logged into the same App User ID on different platforms is considered the same user and can access the entitlements they purchased on any platform</strong> (<a href="https://www.revenuecat.com/docs/customers/identifying-customers">Identifying Customers</a>). RevenueCat’s Web SDK docs say the same thing for the web: share authentication across your web app and mobile apps, and customers get what they bought on any platform as long as the products map to the right entitlements (<a href="https://www.revenuecat.com/docs/web/web-billing/web-sdk">Web SDK</a>).</p>
+        <p>On this stack that gives three fixed points:</p>
+        <ol>
+          <li><strong>App User ID = Supabase <code>user.id</code></strong>, the same value in the Capacitor app, in the web app, and in anything your server sends to RevenueCat. RevenueCat advises a non-guessable ID such as a UUID, no longer than 100 characters, and not an email address.</li>
+          <li><strong>One entitlement</strong> (for example <code>premium</code>) that every Stripe, App Store and Play product unlocks. Apps check the entitlement, never a product id.</li>
+          <li><strong>Every purchase lands on that App User ID</strong>, whichever store or checkout took the money.</li>
+        </ol>
+
+        <p class="inline-cta">Want the list of checks in print? The free <a href="/checklist/">RevenueCat + Capacitor + Stripe entitlement checklist</a> has 40, including account switching and restore.</p>
+
+        <h2>Three ways a Stripe subscription reaches RevenueCat</h2>
+        <p>“Stripe plus RevenueCat” is not one thing. RevenueCat’s Stripe docs describe two Stripe-based paths, and its Web SDK docs add a third, RevenueCat Billing, which needs a Stripe account as the payment gateway. Pick the path before you write code.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>How a Stripe-backed subscription gets into RevenueCat</caption>
+            <thead>
+              <tr>
+                <th scope="col">Path</th>
+                <th scope="col">Where checkout happens</th>
+                <th scope="col">How the App User ID gets attached</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1. Import Stripe purchases made outside RevenueCat</th>
+                <td>Your own Stripe Checkout or Billing integration</td>
+                <td>Your server posts the Stripe subscription id and the App User ID to <code>POST /v1/receipts</code>, or RevenueCat processes Stripe server-to-server notifications</td>
+              </tr>
+              <tr>
+                <th scope="row">2. Stripe Billing through RevenueCat purchase flows</th>
+                <td>RevenueCat Web SDK, Web Purchase Links, or Web Funnels, using a Stripe config</td>
+                <td>The web app configures the Web SDK with the signed-in user’s <code>appUserId</code>; check RevenueCat’s docs for how Purchase Links and Funnels identify the customer</td>
+              </tr>
+              <tr>
+                <th scope="row">3. RevenueCat Billing</th>
+                <td>RevenueCat Web SDK with a RevenueCat Billing config; Stripe is the payment gateway</td>
+                <td>Same <code>appUserId</code> configuration as path 2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>If your Supabase app already sells subscriptions through its own Stripe Checkout, path 1 is the smallest change: you keep Stripe as it is and add one server call. Paths 2 and 3 move checkout into RevenueCat’s flows. For Stripe Billing, RevenueCat’s docs say customer self-service (cancellations, plan changes, receipts) is handled through the Stripe Customer Portal. For the Web SDK, the billing engine you choose determines where products, taxes, emails and subscription management are configured.</p>
+        <p>One limit worth knowing before you promise anything: RevenueCat documents that an end user cannot restore a Stripe purchase from the app the way they restore an App Store or Google Play purchase (<a href="https://www.revenuecat.com/docs/web/integrations/stripe/track-external-purchases">Track External Purchases</a>). A Stripe subscription reaches the iPhone app only through the App User ID. That is why identity is the whole game.</p>
+
+        <h2>How to set it up for an app that already sells through Stripe Checkout</h2>
+        <p>This is path 1, the one we see most on Capacitor + Supabase apps. The order matters.</p>
+        <ol>
+          <li><strong>Create the Stripe config and the entitlement.</strong> In RevenueCat, connect your Stripe account, create a Stripe web config, import your Stripe products, and attach them to the one entitlement your apps check. RevenueCat’s <a href="https://www.revenuecat.com/docs/web/integrations/stripe">Stripe integration page</a> is the canonical reference.</li>
+          <li><strong>Carry the Supabase user id through Checkout.</strong> When your backend creates the Checkout Session, store the Supabase <code>user.id</code> in <code>client_reference_id</code> or in <code>subscription_data.metadata</code>. This is a Stripe feature, not a RevenueCat one, and it is what lets the webhook handler know whose subscription it is looking at.</li>
+          <li><strong>Send the subscription to RevenueCat with the same id.</strong> RevenueCat’s docs say to post only after <code>customer.subscription.created</code> (subscriptions) or <code>checkout.session.completed</code> (one-time purchases). The only required fields are <code>fetch_token</code>, the Stripe subscription id (<code>sub_…</code>) or Checkout Session id, and <code>app_user_id</code>. The headers are <code>X-Platform: stripe</code> and a bearer token that is the RevenueCat Stripe app public API key.</li>
+          <li><strong>Identify the same user in the Capacitor app</strong> with <code>Purchases.logIn</code>, as in the <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping article</a>.</li>
+          <li><strong>Check the same entitlement on every platform.</strong> The web app can use the Web SDK’s <code>getCustomerInfo()</code> and <code>customerInfo.entitlements.active</code>; your own API should re-read the subscriber from RevenueCat on the server before it trusts anything.</li>
+        </ol>
+        <p>The server call for step 3, using the request RevenueCat documents (verify Stripe’s webhook signature before you run it):</p>
+        <pre><code>// On Stripe's customer.subscription.created, after verifying the signature
+async function attachStripeSubscription(subscription) {
+  const supabaseUserId = subscription.metadata.supabase_user_id; // set when creating Checkout
+  if (!supabaseUserId) throw new Error('No Supabase user id on subscription ' + subscription.id);
+
+  const res = await fetch('https://api.revenuecat.com/v1/receipts', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Platform': 'stripe',
+      Authorization: 'Bearer ' + process.env.REVENUECAT_STRIPE_PUBLIC_API_KEY,
+    },
+    body: JSON.stringify({
+      app_user_id: supabaseUserId,   // same value the apps pass to logIn
+      fetch_token: subscription.id,  // the sub_... id
+    }),
+  });
+  if (!res.ok) throw new Error('RevenueCat receipt post failed: ' + res.status);
+}</code></pre>
+        <p>Two settings decide edge-case behavior, so look at them once and write down the choice. First, RevenueCat’s <strong>Subscription purchase recognition</strong> setting controls whether an active Stripe subscription whose latest invoice is still pending is registered when the invoice is created (which can grant the entitlement before payment is confirmed) or only after the invoice is paid; new Stripe configs created in the dashboard default to “paid.” Second, RevenueCat can also process Stripe server notifications automatically if you enable Stripe Server Notifications and “Track new purchases from server-to-server notifications.” We still post explicitly on projects where we need to know exactly which App User ID a purchase landed on, and we confirm it in sandbox either way.</p>
+        <p>On the web, path 2 and 3 apps configure the Web SDK with the signed-in user’s id and read the same entitlement:</p>
+        <pre><code>import { Purchases } from '@revenuecat/purchases-js';
+
+const purchases = Purchases.configure({
+  apiKey: WEB_BILLING_PUBLIC_API_KEY,
+  appUserId: supabaseUser.id, // the same id the Capacitor app passes to logIn
+});
+
+const customerInfo = await Purchases.getSharedInstance().getCustomerInfo();
+const isPremium = 'premium' in customerInfo.entitlements.active;</code></pre>
+        <p>RevenueCat’s Web SDK docs say to configure the SDK only once. We do not rely on any API for swapping the user inside a running web session; on a Supabase sign-out we treat that SDK session as finished and start the next one from the new user’s id, for example with a page reload. Check the current Web SDK docs before you build anything cleverer.</p>
+
+        <h2>Why the wrong subscription shows after an account switch</h2>
+        <p>Two people share a phone, or one person has two accounts, and the paywall shows the wrong state: User B sees User A’s premium, or User A loses it. These are the causes we check, in the order we check them, each tied to what RevenueCat documents.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Wrong subscription after an account switch: causes and fixes</caption>
+            <thead>
+              <tr>
+                <th scope="col">What you see</th>
+                <th scope="col">Cause</th>
+                <th scope="col">Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">B sees A’s premium right after A signs out</th>
+                <td>Supabase signed out but the Purchases SDK is still identified as A</td>
+                <td>Call <code>Purchases.logOut()</code> on <code>SIGNED_OUT</code>, and <code>Purchases.logIn</code> on <code>SIGNED_IN</code>. To switch directly from A to B, <code>logIn</code> alone is enough</td>
+              </tr>
+              <tr>
+                <th scope="row">Customer paid on the web but sees a paywall</th>
+                <td>The Stripe subscription was attached to an anonymous id, an email, or a different App User ID</td>
+                <td>Find the customer in RevenueCat by the Supabase user id; if the subscription is missing, re-post it with the right <code>app_user_id</code></td>
+              </tr>
+              <tr>
+                <th scope="row">B restored purchases and now has A’s App Store or Play subscription, and A lost it</th>
+                <td>Restore behavior is the default “Transfer to new App User ID,” which moves the purchase between identified users on the same store account</td>
+                <td>If users must sign in before they can buy, consider “Keep with original App User ID.” RevenueCat marks it “use with caution”: the restore errors instead of transferring, so support needs a recovery path</td>
+              </tr>
+              <tr>
+                <th scope="row">Purchase made before sign-in is missing after sign-in</th>
+                <td>On <code>logIn</code>, an anonymous id is merged only if the custom id is new or has no anonymous alias yet. If the custom id already has an anonymous alias, RevenueCat logs the anonymous id out and logs the custom id in, with no merge and no purchase transfer</td>
+                <td>Require sign-in before purchase, or reconcile on your server using the aliases RevenueCat returns</td>
+              </tr>
+              <tr>
+                <th scope="row">UI still shows the old state for a moment</th>
+                <td>Rendering from cached <code>CustomerInfo</code> from before the switch</td>
+                <td>Render from the <code>customerInfo</code> that <code>logIn</code> returns, and never let the client be the authority your API trusts</td>
+              </tr>
+              <tr>
+                <th scope="row">Web and iPhone disagree for the same person</th>
+                <td>The web app configured the Web SDK with a different id than the app passes to <code>logIn</code></td>
+                <td>Use the Supabase <code>user.id</code> in both</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The sign-in and sign-out wiring that closes the first row, exactly as RevenueCat describes the methods:</p>
+        <pre><code>import { Purchases } from '@revenuecat/purchases-capacitor';
+
+supabase.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'SIGNED_IN' &amp;&amp; session?.user) {
+    const { customerInfo } = await Purchases.logIn({ appUserID: session.user.id });
+    renderAccess(customerInfo.entitlements.active['premium']);
+  }
+  if (event === 'SIGNED_OUT') {
+    await Purchases.logOut(); // creates a new anonymous id for the logged-out state
+  }
+});</code></pre>
+        <h3>Restore is for store purchases, not Stripe</h3>
+        <p>RevenueCat’s docs say <code>restorePurchases</code> should only run from a user action, such as tapping a Restore button, because it can trigger OS-level sign-in prompts. For a programmatic restore they point to <code>syncPurchases</code>, which does not prompt, with the warning that it simulates a restore and so carries a risk of transferring or aliasing an anonymous user. Neither one restores a Stripe subscription. That path is the App User ID and the receipt post above.</p>
+        <p>Restore behavior is a project-wide setting that also applies when an identified user makes a new purchase on a store account whose receipt already belongs to another identified user (<a href="https://www.revenuecat.com/docs/projects/restore-behavior">Restore behavior</a>). Decide it with your auth rules in front of you, not after the first support ticket.</p>
+
+        <h2>Sandbox cases that prove it</h2>
+        <ol>
+          <li>Subscribe on the web through Stripe as user A. Sign in as A in the Capacitor app: premium unlocks, with no restore.</li>
+          <li>On the same device, sign out of A and sign in as B: B is not premium, and A’s App User ID in RevenueCat still holds the subscription.</li>
+          <li>Buy in the store sandbox as A, then sign in as B and tap Restore: confirm what your restore behavior does, and that support can explain it.</li>
+          <li>Buy while anonymous, then sign in to an existing account: confirm which profile holds the purchase.</li>
+          <li>Cancel in the Stripe Customer Portal: confirm the entitlement updates, allowing for the documented refresh delay.</li>
+          <li>Open the web app as A and the iPhone app as A: both read the same entitlement.</li>
+        </ol>
+        <p>These map to the account-switching, restore and Stripe-sync sections of the <a href="/checklist/">entitlement checklist</a>. Cancellation and refund webhooks are covered in <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>.</p>
+
+        <h2>Short checklist</h2>
+        <ul class="list list--check">
+          <li>One entitlement; every Stripe, App Store and Play product unlocks it.</li>
+          <li>App User ID is the Supabase <code>user.id</code> on web, iPhone, Android and server; never an email or a hard-coded string.</li>
+          <li>Stripe subscriptions are attached under that id (POST <code>/v1/receipts</code> or RevenueCat’s Stripe purchase flows).</li>
+          <li><code>logIn</code> on sign-in; <code>logOut</code> on sign-out; switch users with <code>logIn</code>.</li>
+          <li>Restore behavior chosen deliberately; <code>restorePurchases</code> only from a button.</li>
+          <li>Stripe cancellations allowed up to two hours to appear unless you re-post the subscription, which updates it immediately.</li>
+          <li>Server re-reads the subscriber before changing access; the client is a cache.</li>
+        </ul>
+
+        <h2>Sources</h2>
+        <ul class="list list--check">
+          <li>RevenueCat Stripe integration: <a href="https://www.revenuecat.com/docs/web/integrations/stripe">https://www.revenuecat.com/docs/web/integrations/stripe</a></li>
+          <li>RevenueCat Track external Stripe purchases: <a href="https://www.revenuecat.com/docs/web/integrations/stripe/track-external-purchases">https://www.revenuecat.com/docs/web/integrations/stripe/track-external-purchases</a></li>
+          <li>RevenueCat Web SDK: <a href="https://www.revenuecat.com/docs/web/web-billing/web-sdk">https://www.revenuecat.com/docs/web/web-billing/web-sdk</a></li>
+          <li>RevenueCat identifying customers: <a href="https://www.revenuecat.com/docs/customers/identifying-customers">https://www.revenuecat.com/docs/customers/identifying-customers</a></li>
+          <li>RevenueCat restore behavior: <a href="https://www.revenuecat.com/docs/projects/restore-behavior">https://www.revenuecat.com/docs/projects/restore-behavior</a></li>
+          <li>RevenueCat restoring purchases: <a href="https://www.revenuecat.com/docs/getting-started/restoring-purchases">https://www.revenuecat.com/docs/getting-started/restoring-purchases</a></li>
+        </ul>
+      </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
+      <div class="article-cta">
+        <h2>Book a fit check</h2>
+        <p>If a paying customer still meets a paywall on one platform, or the wrong subscription shows after an account switch, start with the free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a>, or <a href="/#contact">book a fit check</a> if you want the Integration done on this stack.</p>
+        <div class="ctas">
+          <a class="btn" href="/#contact">Book a fit check</a>
+          <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="foot">
+    <a class="loop" href="/">Back to AppContinuity</a>
+    <p class="mono small">© 2026 AppContinuity · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/checklist/">Checklist</a> · <a href="/articles/">Articles</a> · <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a></p>
+    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent service and is not affiliated with them.</p>
+  </footer>
+  <script type="module" src="/src/article.js"></script>
+</body>
+</html>

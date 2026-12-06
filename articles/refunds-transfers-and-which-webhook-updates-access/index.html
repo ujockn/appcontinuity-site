@@ -182,7 +182,7 @@
         </ul>
         <p>Each case is a different event (or a non-event). Treating “any webhook → set paid=true” is how access drifts.</p>
 
-        <p class="inline-cta">A printable <a href="/checklist/">Capacitor + RevenueCat + Stripe entitlement checklist</a> covers the cases in this article, as a free PDF.</p>
+        <p class="inline-cta">A printable <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> (free PDF, 40 checks) covers the refund, transfer, restore and webhook cases in this article.</p>
 
 
 
@@ -308,7 +308,7 @@
           <li>Stripe attach for user A → Capacitor for A unlocks; B does not.</li>
           <li>Replay the same webhook delivery twice → one idempotent write.</li>
         </ol>
-        <p>A printable list of these cases: <a href="/checklist/">the free entitlement checklist</a>.</p>
+        <p>A printable list of these cases, with the account-switching and Stripe-sync checks around them: <a href="/checklist/">the free RevenueCat Capacitor Stripe entitlement checklist</a>.</p>
 
         <h2>Short checklist</h2>
         <ul class="list list--check">
@@ -337,6 +337,7 @@
       <nav class="related-reading" aria-labelledby="related-reading-heading">
         <h2 id="related-reading-heading">Related reading</h2>
         <ul>
+          <li><a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</a></li>
           <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
           <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
           <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>

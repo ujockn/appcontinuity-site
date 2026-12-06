@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Capacitor + RevenueCat entitlement checklist — AppContinuity</title>
-  <meta name="description" content="A free checklist for founders: confirm paid access matches across Stripe web, iPhone and Android with RevenueCat, Supabase Auth and sandbox tests." />
+  <title>RevenueCat Capacitor Stripe Entitlement Checklist (Free PDF)</title>
+  <meta name="description" content="Free 40-check RevenueCat + Capacitor + Stripe entitlement checklist: confirm a Stripe subscriber gets the same paid access on web, iPhone and Android." />
   <link rel="canonical" href="https://appcontinuity.com/checklist/" />
   <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
   <meta name="theme-color" content="#05070d" />
@@ -13,16 +13,16 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="AppContinuity" />
   <meta property="og:url" content="https://appcontinuity.com/checklist/" />
-  <meta property="og:title" content="Capacitor + RevenueCat entitlement checklist — AppContinuity" />
-  <meta property="og:description" content="A free checklist for founders: confirm paid access matches across Stripe web, iPhone and Android with RevenueCat, Supabase Auth and sandbox tests." />
+  <meta property="og:title" content="RevenueCat Capacitor Stripe Entitlement Checklist (Free PDF)" />
+  <meta property="og:description" content="Free 40-check RevenueCat + Capacitor + Stripe entitlement checklist: confirm a Stripe subscriber gets the same paid access on web, iPhone and Android." />
   <meta property="og:image" content="https://appcontinuity.com/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:published_time" content="2026-11-09" />
   <meta property="article:author" content="AppContinuity" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Capacitor + RevenueCat entitlement checklist — AppContinuity" />
-  <meta name="twitter:description" content="Confirm paid access matches across Stripe web, iPhone and Android with RevenueCat and Supabase Auth." />
+  <meta name="twitter:title" content="RevenueCat Capacitor Stripe Entitlement Checklist (Free PDF)" />
+  <meta name="twitter:description" content="Free 40-check RevenueCat + Capacitor + Stripe entitlement checklist for the same paid access on web, iPhone and Android." />
   <meta name="twitter:image" content="https://appcontinuity.com/og.png" />
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -34,10 +34,10 @@
   {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    "name": "Capacitor + RevenueCat + Stripe entitlement checklist",
+    "name": "RevenueCat Capacitor Stripe entitlement checklist",
     "description": "A practical checklist to confirm paid access matches across Stripe on the web, iPhone and Android in a React/Capacitor app with Supabase Auth and RevenueCat.",
     "datePublished": "2026-11-09",
-    "dateModified": "2026-11-22",
+    "dateModified": "2026-12-05",
     "author": {
       "@type": "Organization",
       "name": "AppContinuity",
@@ -76,6 +76,46 @@
     ]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the RevenueCat Capacitor Stripe entitlement checklist?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a free, ungated checklist of 40 checks in 7 sections, about 45 minutes, for a React/Capacitor app that uses Supabase Auth, sells subscriptions on the web through Stripe, and sells in-app purchases through RevenueCat. It confirms that one entitlement gives the same paid access on web, iPhone and Android."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a customer who paid through Stripe still see a paywall in the iPhone or Android app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Usually the Stripe subscription is attached to a different RevenueCat App User ID than the one the app is logged in with, for example an anonymous ID or an email address instead of the Supabase user id. Use the same Supabase user id in Purchases.logIn and in the Stripe purchase you send to RevenueCat, and gate access on the same entitlement."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I make a Stripe web subscription unlock a Capacitor app through RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Either sell through RevenueCat’s Stripe-backed web purchase flows or Web SDK, or import the Stripe subscription with POST /v1/receipts using the Stripe subscription id as fetch_token and the Supabase user id as app_user_id. The app then calls Purchases.logIn with that same id and checks the entitlement."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the checklist free, and do I need to give an email address?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is free and no email is required. You can use the checklist on this page or download the PDF directly; the email form is optional and only sends the PDF link and two short follow-ups."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -102,8 +142,8 @@
   <main id="main" class="article-main">
     <article class="article checklist">
       <p class="eyebrow mono"><a href="/articles/">Articles</a> · Free checklist</p>
-      <h1>Capacitor + RevenueCat + Stripe entitlement checklist</h1>
-      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 29 November 2026 · Free · No email required</p>
+      <h1>RevenueCat Capacitor Stripe entitlement checklist: 40 checks before you trust paid access</h1>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 9 November 2026 · Updated 5 December 2026 · Free · No email required</p>
       <aside class="fact-box">
         <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
       </aside>
@@ -114,6 +154,28 @@
           <a class="btn btn--small" href="/checklist/capacitor-revenuecat-stripe-entitlement-checklist.pdf">Download the PDF</a>
           <button type="button" class="btn btn--ghost btn--small" id="print-checklist">Print this page</button>
         </p>
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+          <div>
+            <dt>What is the RevenueCat Capacitor Stripe entitlement checklist?</dt>
+            <dd>It is a free, ungated checklist of 40 checks in 7 sections, about 45 minutes, for a React/Capacitor app that uses Supabase Auth, sells subscriptions on the web through Stripe, and sells in-app purchases through RevenueCat. It confirms that one entitlement gives the same paid access on web, iPhone and Android.</dd>
+          </div>
+          <div>
+            <dt>Why does a customer who paid through Stripe still see a paywall in the iPhone or Android app?</dt>
+            <dd>Usually the Stripe subscription is attached to a different RevenueCat App User ID than the one the app is logged in with, for example an anonymous ID or an email address instead of the Supabase user id. Use the same Supabase user id in Purchases.logIn and in the Stripe purchase you send to RevenueCat, and gate access on the same entitlement.</dd>
+          </div>
+          <div>
+            <dt>How do I make a Stripe web subscription unlock a Capacitor app through RevenueCat?</dt>
+            <dd>Either sell through RevenueCat’s Stripe-backed web purchase flows or Web SDK, or import the Stripe subscription with POST /v1/receipts using the Stripe subscription id as fetch_token and the Supabase user id as app_user_id. The app then calls Purchases.logIn with that same id and checks the entitlement.</dd>
+          </div>
+          <div>
+            <dt>Is the checklist free, and do I need to give an email address?</dt>
+            <dd>It is free and no email is required. You can use the checklist on this page or download the PDF directly; the email form is optional and only sends the PDF link and two short follow-ups.</dd>
+          </div>
+          </dl>
+        </section>
+
         <p class="checklist-start"><strong>Short on time?</strong> Start with sections 1 and 2. A Supabase user who is not identified in RevenueCat, or a Stripe subscription attached to a different customer, is the usual reason a paying web customer meets a paywall in the iPhone or Android app. <a class="no-print" href="#checklist-next">Already seeing that? Skip to the next step.</a></p>
 
         <h2>1. App user IDs and aliasing with Supabase Auth</h2>
@@ -192,7 +254,7 @@
         <p class="note-inline">Official references: <a href="https://www.revenuecat.com/docs/test-and-launch/debugging/caching">Caching</a>, <a href="https://www.revenuecat.com/docs/customers/customer-info">CustomerInfo</a>.</p>
 
         <h2 id="checklist-next">If several boxes stay empty</h2>
-        <p>That usually points to identity, Stripe attachment, or webhook reconciliation rather than a missing paywall button. The article <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a> walks through the most common failure. If you want the messy middle done for you on this stack, the next step is a free fit check.</p>
+        <p>That usually points to identity, Stripe attachment, or webhook reconciliation rather than a missing paywall button. The article <a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">same premium access on web, iPhone and Android with Stripe and RevenueCat</a> covers the architecture and the account-switch fixes, and <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a> walks through the most common failure. If you want the messy middle done for you on this stack, the next step is a free fit check.</p>
         <p>Want to see the boxes ticked in code? The free, MIT-licensed <a href="https://github.com/ujockn/capacitor-revenuecat-supabase-starter">Capacitor + RevenueCat + Supabase starter on GitHub</a> wires <code>logIn(user.id)</code> and <code>logOut</code>, a RevenueCat webhook Edge Function with an idempotent entitlements table and RLS, a server-side access check, and a sandbox test checklist.</p>
       </div>
       <div class="article-cta no-print">

@@ -182,7 +182,7 @@
         </ul>
         <p>That is usually not a Capacitor click handler. It is a product or offer that Play will not sell to <em>that</em> account in <em>that</em> country, even though the same paywall works for testers in yours.</p>
 
-        <p class="inline-cta">A printable <a href="/checklist/">Capacitor + RevenueCat + Stripe entitlement checklist</a> covers the cases in this article, as a free PDF.</p>
+        <p class="inline-cta">Fixing the review error is one check among many. The free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> (40 checks, printable PDF) covers the product, offer and entitlement cases in this article, so the paywall also gives the same paid access on web, iPhone and Android.</p>
 
 
 
@@ -233,6 +233,8 @@ const purchaseResult = await Purchases.purchasePackage({
         <p>Customers never purchase a Google Play subscription product directly. They purchase a base plan, or an offer on that plan. RevenueCat products map to those base plans. For products set up after February 2023, the identifier format is <code>subscriptionId:basePlanId</code>. If you renamed, deactivated, or recreated a base plan, an offering can still point at the old one.</p>
         <p>Confirm the identifiers in the RevenueCat product catalog match what is Active in Play Console. The SDK also logs a configuration warning when none of the dashboard products could be fetched from Play. If you recently published a new product or changed regional availability, wait for propagation before you treat a failure as a code bug. RevenueCat documents that newly released products may take up to 24 hours; Google documents the same class of delay for <code>ITEM_UNAVAILABLE</code>.</p>
 
+        <p>Section 3 of the <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> (entitlement naming and client gates) is the quick way to confirm that the product you fixed in Play still unlocks the same entitlement RevenueCat and your Stripe web plan use.</p>
+
         <h2>After a rejection</h2>
         <p>Fix the catalog and the paywall first. Then submit again, with a short note for the reviewer: what changed, how to sign in, and how to reach the paywall. A recording of a license-tester purchase can help explain the setup, but it does not prove a regular Play account in another country can buy. Repeating an appeal with the same catalog and the same paywall usually leaves the reviewer on the same failing purchase.</p>
 
@@ -269,6 +271,7 @@ const purchaseResult = await Purchases.purchasePackage({
       <nav class="related-reading" aria-labelledby="related-reading-heading">
         <h2 id="related-reading-heading">Related reading</h2>
         <ul>
+          <li><a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</a></li>
           <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
           <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
           <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>

@@ -18,6 +18,7 @@ export default defineConfig({
         refunds: resolve(dir, 'articles/refunds-transfers-and-which-webhook-updates-access/index.html'),
         sandbox: resolve(dir, 'articles/testing-subscriptions-in-sandbox-and-play-internal/index.html'),
         playreview: resolve(dir, 'articles/play-review-item-could-not-be-found/index.html'),
+        sameaccess: resolve(dir, 'articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/index.html'),
         about: resolve(dir, 'about/index.html'),
         privacy: resolve(dir, 'privacy/index.html'),
         checklist: resolve(dir, 'checklist/index.html'),
