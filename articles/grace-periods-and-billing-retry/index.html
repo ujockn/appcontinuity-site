@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Grace periods and billing retry: when a failed renewal should not revoke access — AppContinuity</title>
+  <meta name="description" content="A failed App Store, Google Play, or Stripe renewal is not an expiration. How RevenueCat billing issues, grace periods, and Play account hold should change access in a Capacitor app." />
+  <link rel="canonical" href="https://appcontinuity.com/articles/grace-periods-and-billing-retry/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
+  <meta name="theme-color" content="#05070d" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AppContinuity" />
+  <meta property="og:url" content="https://appcontinuity.com/articles/grace-periods-and-billing-retry/" />
+  <meta property="og:title" content="Grace periods and billing retry: when a failed renewal should not revoke access" />
+  <meta property="og:description" content="A failed App Store, Google Play, or Stripe renewal is not an expiration. How RevenueCat billing issues, grace periods, and Play account hold should change access in a Capacitor app." />
+  <meta property="og:image" content="https://appcontinuity.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-17" />
+  <meta property="article:modified_time" content="2026-12-17" />
+  <meta property="article:author" content="AppContinuity" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Grace periods and billing retry: when a failed renewal should not revoke access" />
+  <meta name="twitter:description" content="A failed App Store, Google Play, or Stripe renewal is not an expiration. How RevenueCat billing issues, grace periods, and Play account hold should change access in a Capacitor app." />
+  <meta name="twitter:image" content="https://appcontinuity.com/og.png" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Grace periods and billing retry: when a failed renewal should not revoke access",
+    "description": "A failed App Store, Google Play, or Stripe renewal is not an expiration. How RevenueCat billing issues, grace periods, and Play account hold should change access in a Capacitor app.",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "author": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/grace-periods-and-billing-retry/"
+    },
+    "url": "https://appcontinuity.com/articles/grace-periods-and-billing-retry/",
+    "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Should I revoke access when RevenueCat sends a BILLING_ISSUE webhook?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. A BILLING_ISSUE webhook means a charge attempt failed. It does not mean the subscription has expired. RevenueCat also sends CANCELLATION with cancel_reason BILLING_ERROR at that moment, and it sends only one BILLING_ISSUE until a renewal succeeds or the subscription ends and is restarted. Those events can arrive out of order. Re-fetch GET /subscribers, keep access while that snapshot still shows the entitlement active (including during a store grace period), and revoke only when a later snapshot shows it inactive. That inactive state is what EXPIRATION with expiration_reason BILLING_ERROR is for, after a grace period ends without a successful charge. Make the handler idempotent on event.id."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a RevenueCat entitlement stay active during an App Store or Google Play grace period?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, once the store has reported the grace period. RevenueCat keeps the entitlement active through the grace period and revokes it with an EXPIRATION event if billing has not succeeded by the end. A grace period you configured in App Store Connect or Play Console does not keep the entitlement active at the exact moment the previous period ends. Access continues through grace only after the store reports that the subscription is in a grace period or otherwise extends the period. On Google Play, active entitlements can be empty for a short time after the previous period ends, before that update arrives, even though RevenueCat has not sent EXPIRATION yet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between a Google Play grace period and account hold?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "During a grace period the subscriber should keep access while Google retries the payment. If the payment is still unresolved when grace ends, the subscription can enter account hold, and the subscriber should not have access. Play enables a grace period and account hold by default on auto-renewing base plans. The default account hold length is 60 days minus the grace period, unless you set another length. Recovering during the grace period does not move the renewal date. Recovering from account hold does: the billing date moves to the date of recovery, and the purchase token stays the same. If you set the grace period to 0 days, Play still waits at least one day (a silent grace period) and the subscription stays in the ACTIVE state during that day."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How long is Apple’s billing grace period, and how is that different from billing retry?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Billing retry and Billing Grace Period are different. After a renewal payment fails, the App Store attempts to collect payment for up to 60 days (billing retry). Billing Grace Period is optional. You turn it on per app in App Store Connect, not per product, and choose 3, 16, or 28 days. Monthly and longer subscriptions use the length you chose. Weekly subscriptions are 3 days if you chose 3, and 6 days if you chose 16 or 28. During the grace period the subscriber keeps access. After it ends, billing retry can continue without that access until Apple collects payment or the retry period ends. Those production lengths do not apply in sandbox. Sandbox grace and retry lengths follow the tester’s subscription renewal rate. At the default rate (1 month = 5 minutes), a monthly subscription’s sandbox grace period is 5 minutes and billing retry is 10 minutes. Billing Grace Period does not apply to monthly subscriptions with a 12-month commitment."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is grace_period_expires_date null for a Stripe subscription in RevenueCat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RevenueCat documents that grace_period_expires_date is always null for Stripe subscriptions, including subscriptions in a billing retry period. Stripe folds the retry window into the expiration date of the new transaction, and updates expires_date if every retry fails. Decide access from the entitlement on GET /subscribers, not from that null field. RevenueCat’s grace-period page says it revokes access if your Stripe setting cancels the subscription or marks it unpaid after retries, and does not revoke access if the setting leaves the subscription past due. Stripe’s current retries page also offers pausing an eligible subscription. A Stripe pause and a Stripe payment failure currently produce the same RevenueCat webhook events, so the event name alone cannot tell them apart."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I ask a Capacitor user to fix a failed subscription payment?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On iOS 16.4 and later, RevenueCat documents that the App Store shows a system sheet asking the customer to update their payment method when they open the app during a billing issue. Google Play can show its own in-app message with a link to fix the payment method. The Purchases SDK shows those store messages automatically unless you set shouldShowInAppMessagesAutomatically to false. To show them at a time you choose, turn that flag off in Purchases.configure and call Purchases.showInAppMessages with IN_APP_MESSAGE_TYPE.BILLING_ISSUE. On iOS older than 16, that call resolves immediately and shows nothing. For a Stripe subscriber on the web, send them to the Stripe Customer Portal payment-method flow. Update the payment method the failing subscription actually charges: if the subscription has its own default payment method, updating only the customer’s invoice default does not change what Stripe retries. A Stripe purchase cannot be restored from the Capacitor app the way an App Store or Play purchase can."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Keep access during a billing retry and revoke it only when the entitlement is gone",
+    "description": "Handle a failed App Store, Google Play, or Stripe renewal in a React Capacitor app so a grace period stays unlocked and Play account hold or a finished retry does not.",
+    "totalTime": "PT2H",
+    "mainEntityOfPage": "https://appcontinuity.com/articles/grace-periods-and-billing-retry/",
+    "url": "https://appcontinuity.com/articles/grace-periods-and-billing-retry/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Treat BILLING_ISSUE as a failed charge",
+        "text": "Do not revoke access from BILLING_ISSUE or from CANCELLATION with cancel_reason BILLING_ERROR. RevenueCat sends one BILLING_ISSUE until a renewal succeeds or the subscription ends and restarts, and the events can arrive out of order."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Re-fetch the subscriber and write the entitlement",
+        "text": "After every webhook, call GET /subscribers and upsert the Supabase row from whether the entitlement is active. Keep the row entitled through a reported store grace period."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Prompt the customer to fix payment while access remains",
+        "text": "If the active entitlement has billingIssueDetectedAt set, keep premium unlocked and ask them to update the payment method. Use the store in-app message on iOS and Android, or the Stripe Customer Portal on the web."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Revoke when the entitlement is inactive",
+        "text": "Revoke on the re-fetched snapshot after EXPIRATION, including expiration_reason BILLING_ERROR when grace ends without a successful charge. When Google Play account hold is enabled, that is when hold starts. A later recovery should unlock again only after a new snapshot shows the entitlement active."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Separate a Stripe pause from a failed charge",
+        "text": "A Stripe pause currently sends the same RevenueCat events as a payment failure. Read the subscription status (paused versus past_due, in_grace_period, in_billing_retry, or expired) before you tell the customer their card failed."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Test the failure on each store",
+        "text": "Use an App Store sandbox tester with Billing Grace Period enabled in sandbox, a Play license tester with Play Billing Lab or the always-declines test instrument, and a Stripe test clock with card 4000000000000341. Confirm the Supabase row matches the RevenueCat entitlement, not the first webhook name."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="AppContinuity, home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="16" cy="16" r="4.2" fill="#7cf2d0"/><circle cx="16" cy="5" r="2" fill="currentColor"/><circle cx="25.5" cy="21.5" r="2" fill="currentColor"/><circle cx="6.5" cy="21.5" r="2" fill="currentColor"/></svg>
+      <span>AppContinuity</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="/#problem">Problem</a>
+      <a href="/#scope">Scope</a>
+      <a href="/#process">Process</a>
+      <a href="/#fit">Fit</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/articles/" aria-current="page">Articles</a>
+      <a href="/checklist/">Checklist</a>
+      <a href="/about/">About</a>
+      <a href="/#contact-us">Contact</a>
+    </nav>
+    <div class="top__actions">
+      <a class="btn btn--small" href="/#contact">Book a fit check</a>
+    </div>
+  </header>
+  <main id="main" class="article-main">
+    <article class="article">
+      <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
+      <h1>Grace periods and billing retry: when a failed renewal should not revoke access</h1>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 17 December 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
+      <div class="prose">
+        <p>A renewal charge fails. The card expired, the bank declined it, or the Play instrument is out of date. Support then sees two opposite bugs: a paying customer locked out while the store is still retrying, or a customer who failed to pay and still has premium weeks later. On this stack — React, Capacitor, Supabase Auth, RevenueCat, Stripe on the web — both bugs usually come from treating <code>BILLING_ISSUE</code> as “turn premium off.” We checked the RevenueCat, Apple, Google Play, and Stripe pages linked below on 17 December 2026. Where those pages disagree, this article says so.</p>
+        <p>The short version: a failed charge is not an expiration. During a store grace period the RevenueCat entitlement stays active. Access ends when the grace period ends without a successful charge, which is an <code>EXPIRATION</code>, or when your Stripe failed-payment setting tells RevenueCat to revoke. The webhook map that this sits next to is in <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>. The install and identity wiring is in <a href="/articles/setup-revenuecat-purchases-capacitor/">setting up @revenuecat/purchases-capacitor</a>.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Should I revoke access when RevenueCat sends a BILLING_ISSUE webhook?</dt>
+              <dd>No. A BILLING_ISSUE webhook means a charge attempt failed. It does not mean the subscription has expired. RevenueCat also sends CANCELLATION with cancel_reason BILLING_ERROR at that moment, and it sends only one BILLING_ISSUE until a renewal succeeds or the subscription ends and is restarted. Those events can arrive out of order. Re-fetch GET /subscribers, keep access while that snapshot still shows the entitlement active (including during a store grace period), and revoke only when a later snapshot shows it inactive. That inactive state is what EXPIRATION with expiration_reason BILLING_ERROR is for, after a grace period ends without a successful charge. Make the handler idempotent on event.id.</dd>
+            </div>
+            <div>
+              <dt>Does a RevenueCat entitlement stay active during an App Store or Google Play grace period?</dt>
+              <dd>Yes, once the store has reported the grace period. RevenueCat keeps the entitlement active through the grace period and revokes it with an EXPIRATION event if billing has not succeeded by the end. A grace period you configured in App Store Connect or Play Console does not keep the entitlement active at the exact moment the previous period ends. Access continues through grace only after the store reports that the subscription is in a grace period or otherwise extends the period. On Google Play, active entitlements can be empty for a short time after the previous period ends, before that update arrives, even though RevenueCat has not sent EXPIRATION yet.</dd>
+            </div>
+            <div>
+              <dt>What is the difference between a Google Play grace period and account hold?</dt>
+              <dd>During a grace period the subscriber should keep access while Google retries the payment. If the payment is still unresolved when grace ends, the subscription can enter account hold, and the subscriber should not have access. Play enables a grace period and account hold by default on auto-renewing base plans. The default account hold length is 60 days minus the grace period, unless you set another length. Recovering during the grace period does not move the renewal date. Recovering from account hold does: the billing date moves to the date of recovery, and the purchase token stays the same. If you set the grace period to 0 days, Play still waits at least one day (a silent grace period) and the subscription stays in the ACTIVE state during that day.</dd>
+            </div>
+            <div>
+              <dt>How long is Apple’s billing grace period, and how is that different from billing retry?</dt>
+              <dd>Billing retry and Billing Grace Period are different. After a renewal payment fails, the App Store attempts to collect payment for up to 60 days (billing retry). Billing Grace Period is optional. You turn it on per app in App Store Connect, not per product, and choose 3, 16, or 28 days. Monthly and longer subscriptions use the length you chose. Weekly subscriptions are 3 days if you chose 3, and 6 days if you chose 16 or 28. During the grace period the subscriber keeps access. After it ends, billing retry can continue without that access until Apple collects payment or the retry period ends. Those production lengths do not apply in sandbox. Sandbox grace and retry lengths follow the tester’s subscription renewal rate. At the default rate (1 month = 5 minutes), a monthly subscription’s sandbox grace period is 5 minutes and billing retry is 10 minutes. Billing Grace Period does not apply to monthly subscriptions with a 12-month commitment.</dd>
+            </div>
+            <div>
+              <dt>Why is grace_period_expires_date null for a Stripe subscription in RevenueCat?</dt>
+              <dd>RevenueCat documents that grace_period_expires_date is always null for Stripe subscriptions, including subscriptions in a billing retry period. Stripe folds the retry window into the expiration date of the new transaction, and updates expires_date if every retry fails. Decide access from the entitlement on GET /subscribers, not from that null field. RevenueCat’s grace-period page says it revokes access if your Stripe setting cancels the subscription or marks it unpaid after retries, and does not revoke access if the setting leaves the subscription past due. Stripe’s current retries page also offers pausing an eligible subscription. A Stripe pause and a Stripe payment failure currently produce the same RevenueCat webhook events, so the event name alone cannot tell them apart.</dd>
+            </div>
+            <div>
+              <dt>How do I ask a Capacitor user to fix a failed subscription payment?</dt>
+              <dd>On iOS 16.4 and later, RevenueCat documents that the App Store shows a system sheet asking the customer to update their payment method when they open the app during a billing issue. Google Play can show its own in-app message with a link to fix the payment method. The Purchases SDK shows those store messages automatically unless you set shouldShowInAppMessagesAutomatically to false. To show them at a time you choose, turn that flag off in Purchases.configure and call Purchases.showInAppMessages with IN_APP_MESSAGE_TYPE.BILLING_ISSUE. On iOS older than 16, that call resolves immediately and shows nothing. For a Stripe subscriber on the web, send them to the Stripe Customer Portal payment-method flow. Update the payment method the failing subscription actually charges: if the subscription has its own default payment method, updating only the customer’s invoice default does not change what Stripe retries. A Stripe purchase cannot be restored from the Capacitor app the way an App Store or Play purchase can.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <h2>What a failed renewal is</h2>
+        <p>RevenueCat sends <code>BILLING_ISSUE</code> when a charge attempt fails because the payment method is invalid or expired. It sends that event once. Further failed attempts do not send another <code>BILLING_ISSUE</code> unless a renewal succeeds in between, or the subscription ends and is started again. In the rare case where the failure happens on the initial purchase, before the store creates a purchase token, RevenueCat may not record the billing issue at all.</p>
+        <p>The <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">billing-issue event flow</a> says RevenueCat dispatches <code>BILLING_ISSUE</code> and <code>CANCELLATION</code> with <code>cancel_reason</code> <code>BILLING_ERROR</code> together. If grace periods are off, it also dispatches <code>EXPIRATION</code> at that moment and revokes the entitlement. If grace periods are on, the customer keeps the entitlement while the store retries. At the end of the grace period, a failed recovery sends <code>EXPIRATION</code> and revokes the entitlement. A successful charge during the grace period sends <code>RENEWAL</code> and leaves the entitlement in place. RevenueCat notes that this <code>RENEWAL</code> can show up in Customer History <em>before</em> the billing issue, so timestamps matter more than list order. The three events can also arrive at your server in a different order than they were dispatched.</p>
+        <p>RevenueCat’s event reference says you can ignore <code>BILLING_ISSUE</code> if you already listen for <code>CANCELLATION</code> with <code>cancel_reason=BILLING_ERROR</code>. That sentence is about detecting the failure. It is not permission to revoke. <code>CANCELLATION</code> with <code>BILLING_ERROR</code> fires as soon as the billing issue is detected. <code>EXPIRATION</code> with <code>expiration_reason</code> <code>BILLING_ERROR</code> fires if the grace period, when you have one, ends without a recovered payment. The handler shape — verify the webhook, dedupe on <code>event.id</code>, <code>GET /subscribers</code>, write the entitlement — is the one in the <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds and transfers article</a>. Apply it here too. A state machine that sets <code>paid=false</code> from whichever event arrived last will lock out someone whose <code>RENEWAL</code> already recovered, or leave someone entitled after <code>EXPIRATION</code> if that event was late and you ignored it.</p>
+
+        <p class="inline-cta">The free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> includes the billing-issue check: a failed charge is not an immediate revoke, and expiration is applied from the re-read.</p>
+
+        <h2>App Store: billing retry is up to 60 days, grace is shorter</h2>
+        <p>Apple’s <a href="https://developer.apple.com/documentation/storekit/reducing-involuntary-subscriber-churn">Reducing Involuntary Subscriber Churn</a> guide says that when a renewal charge fails, the subscription enters a billing retry state and the App Store attempts to collect payment for up to 60 days. If Apple recovers the subscription inside those 60 days, the new billing date is the recovery date.</p>
+        <p><a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/enable-billing-grace-period-for-auto-renewable-subscriptions/">Billing Grace Period</a> is optional, and it is shorter than that retry window. You turn it on once per app in App Store Connect (Subscriptions → Billing Grace Period). It applies to every auto-renewable subscription in the app. You cannot set a different length per product. The choices are 3, 16, or 28 days:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Production Billing Grace Period lengths from Apple’s App Store Connect help</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subscription</th>
+                <th scope="col">If you choose 3 days</th>
+                <th scope="col">If you choose 16 days</th>
+                <th scope="col">If you choose 28 days</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Weekly</th>
+                <td>3 days</td>
+                <td>6 days</td>
+                <td>6 days</td>
+              </tr>
+              <tr>
+                <th scope="row">Monthly and yearly</th>
+                <td>3 days</td>
+                <td>16 days</td>
+                <td>28 days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Apple also says Billing Grace Period does not apply to monthly subscriptions with a 12-month commitment. You choose whether grace applies to all renewals (including a free offer moving to paid) or only to paid-to-paid renewals, and whether it is on in sandbox only or in sandbox and production. Edits can take up to 24 hours and apply to upcoming renewals. Someone already inside a grace period keeps the length they were given.</p>
+        <p>During the grace period the subscriber keeps access, and a recovery inside that window does not interrupt days of paid service. After the grace period, billing retry can continue, and the subscriber should not keep that grace access. Apple says a recovery after grace, but still inside billing retry, renews on the recovery date and starts a new billing cycle. StoreKit exposes this as <code>isInBillingRetry</code> and <code>gracePeriodExpirationDate</code> (nil when the subscription is not in a billing grace period). In the Capacitor app you do not need to read StoreKit yourself. RevenueCat’s entitlement stays active for the reported grace period, and <code>EXPIRATION</code> is the revoke signal when grace ends unpaid.</p>
+        <p>If you never turn Billing Grace Period on, RevenueCat’s event flow says you get <code>EXPIRATION</code> immediately and the entitlement is revoked, while Apple can still retry the charge for up to 60 days. A recovery in that window is a new billing cycle, and your server should unlock again only after <code>GET /subscribers</code> shows the entitlement active. RevenueCat’s billing-issue flow documents <code>RENEWAL</code> for a recovery <em>during</em> the grace period. It does not name a separate event for a recovery after <code>EXPIRATION</code>. Re-fetch rather than guessing the event name.</p>
+
+        <h2>Google Play: grace keeps access, account hold does not</h2>
+        <p>Play’s <a href="https://developer.android.com/google/play/billing/lifecycle/subscriptions">subscription lifecycle</a> splits a failed renewal into a grace period, then an account hold. During grace, the user should keep the subscription. <code>queryPurchasesAsync()</code> still returns the purchase, and the subscription resource is <code>SUBSCRIPTION_STATE_IN_GRACE_PERIOD</code> with <code>autoRenewEnabled = true</code>. Play extends <code>expiryTime</code> while grace lasts. If the user fixes payment during grace, the renewal date does not move. If they do not, the subscription enters account hold and they lose entitlement.</p>
+        <p>During account hold you should block access. <code>queryPurchasesAsync()</code> does not return the purchase. The subscription state is <code>SUBSCRIPTION_STATE_ON_HOLD</code>, and <code>expiryTime</code> is in the past. Play’s real-time notification is <code>SUBSCRIPTION_ON_HOLD</code>. If the user fixes payment, Play sends <code>SUBSCRIPTION_RECOVERED</code>, the purchase token stays the same, the billing date moves to the recovery date, and you restore access. If hold ends unpaid, Play sends <code>SUBSCRIPTION_CANCELED</code> and then <code>SUBSCRIPTION_EXPIRED</code>.</p>
+        <p>Both are on by default for auto-renewing base plans. You set the grace length per base plan in Play Console. The Play Developer API says an omitted <code>gracePeriodDuration</code> uses a default based on the billing period, and that acceptable values are whole days from 0 up to the lesser of 30 days and the base plan’s billing period. The current lifecycle page does not publish a single default number of days, so read the length on the base plan instead of assuming one. Account hold’s default length is calculated as 60 days minus the grace period. The API says the sum of grace and account hold must be between 30 and 60 days inclusive. Play Console help says the two durations must total 30 days or more, and that a shorter-than-default value can recover fewer subscriptions. Changing the grace length does not change a user who is already in grace.</p>
+        <p>A grace period of 0 days is not instant. Play still waits at least one day, a silent grace period, and the subscription stays <code>ACTIVE</code> during that day. You do not get a grace-period notification until that silent day ends. Google’s lifecycle page also says that before account hold, Play makes additional charge attempts for up to 48 hours and the user keeps access during those attempts. That is Play’s description of the transition into hold. It is separate from the grace length you configure, and from RevenueCat’s offline cache, which is a different “grace” covered below.</p>
+        <p>RevenueCat follows the same access rule once Play has reported the state: the entitlement stays active during a reported grace period, and <code>EXPIRATION</code> revokes it when grace ends unpaid. When account hold is enabled, that is the moment hold begins and the customer should already be locked out. A Play pause is a different feature. <code>SUBSCRIPTION_PAUSED</code> means a pause is scheduled for the end of the current period. Do not revoke on that event. The refunds article covers the pause webhook. Do not treat it as a billing issue.</p>
+
+        <h3>The short gap before Play reports grace</h3>
+        <p>RevenueCat’s <a href="https://www.revenuecat.com/docs/customers/google-play-renewal-extensions">Google Play renewal extensions</a> page says active entitlements can be empty for a short time after the previous period ends, before Play reports grace or extends <code>expiryTime</code>. Configuring a grace period in Play Console does not fill that window by itself. RevenueCat has not sent <code>EXPIRATION</code> yet. A V2 subscription can still show as active and set to renew. If you hard-gate on empty entitlements, a paying customer can lose access for minutes or hours.</p>
+        <p>RevenueCat’s optional soft-check, which we would use only for Play subscriptions: when entitlements are empty, the period end is only recently past (their example is less than six hours), and auto-renew is still on, treat the customer as renewal-pending. Wait for <code>SUBSCRIPTION_EXTENDED</code>, <code>RENEWAL</code>, or <code>BILLING_ISSUE</code> before you revoke. A real expiry will not match that shape for long, and an <code>EXPIRATION</code> event is still the revoke. The six-hour figure is RevenueCat’s example, not a second grace period you invent in Supabase.</p>
+
+        <h2>Stripe: the grace date is always null</h2>
+        <p>Stripe is the web half of this stack. A failed renewal on a <code>charge_automatically</code> subscription moves it to <code>past_due</code>. <a href="https://docs.stripe.com/billing/revenue-recovery/smart-retries">Smart Retries</a> are on by default for new Stripe accounts, configured for up to 8 retries within 2 weeks. You can set the window to 1 week, 2 weeks, 3 weeks, 1 month, or 2 months, or replace it with up to three custom retries. Stripe does not retry when there is no payment method, the issuer returns a hard decline, the card is India-issued, the Connect account is disconnected, or the payment method does not support automatic retries (Stripe names Cash App Pay and Amazon Pay). Hard declines stay scheduled, and the charge runs only after Stripe sees a new payment method.</p>
+        <p>After the retry schedule, Stripe’s retries page offers four outcomes: cancel the subscription, mark it unpaid, leave it <code>past_due</code>, or pause an eligible subscription. Pause requires flexible billing mode. Stripe’s <a href="https://docs.stripe.com/billing/subscriptions/cancel">cancel-subscriptions</a> page says subscriptions cancel automatically after up to eight unsuccessful attempts, and that you can configure the number of attempts. RevenueCat’s <a href="https://www.revenuecat.com/docs/subscription-guidance/how-grace-periods-work">grace-period page</a> says that if you have not changed this setting, the default is to cancel after all retries fail. Use the Stripe Dashboard value you actually saved. The pages agree that the outcome is a setting, and they were written against different Dashboard layouts: Stripe’s current page is Billing → Revenue recovery → Retries. RevenueCat still says Settings → Billing → Subscriptions and email → Manage failed payments.</p>
+        <p>What RevenueCat does with the three outcomes it documents:</p>
+        <ul class="list list--check">
+          <li><strong>Cancel the subscription.</strong> RevenueCat revokes access and sends <code>CANCELLATION</code> with reason <code>BILLING_ERROR</code>.</li>
+          <li><strong>Mark the subscription unpaid.</strong> RevenueCat revokes access and keeps sending <code>RENEWAL</code> events with a zero price while the invoice stays open. A later zero-price renewal is not a new paid period. Keep the row revoked while the entitlement is inactive.</li>
+          <li><strong>Leave the subscription past due.</strong> RevenueCat does not revoke access, and it keeps sending zero-price <code>RENEWAL</code> events. RevenueCat also says no further payments are attempted. Stripe’s current retries page says a subscription left <code>past_due</code> still generates invoices and charges according to your retry settings. Where those two sentences disagree, Stripe describes Stripe, and RevenueCat describes the entitlement and the events you will see. Write the Supabase row from <code>GET /subscribers</code>, not from either sentence alone.</li>
+        </ul>
+        <p>RevenueCat documents one fact that is easy to miss: <code>grace_period_expires_date</code> is always null for Stripe subscriptions, including ones in a billing retry period. Stripe puts the retry window into the new transaction’s expiration date. If every retry fails, <code>expires_date</code> is updated. Looking for a non-null grace date will never tell you that a Stripe subscriber is in retry. The entitlement on the subscriber snapshot will.</p>
+        <p>Stripe’s own <code>invoice.payment_failed</code> webhook is a billing signal for your Stripe tables. It is not the signal that should clear the Capacitor entitlement. The iPhone app unlocks from RevenueCat, and RevenueCat only knows about the Stripe subscription if it is attached to the same App User ID the app passes to <code>Purchases.logIn</code>. That attach is the subject of <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a paywall</a> and <a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">same premium access on web, iPhone and Android</a>.</p>
+
+        <h3>A Stripe pause looks like a billing failure</h3>
+        <p>RevenueCat’s Stripe guide says pausing a subscription with Stripe’s Pause subscription API (flexible billing mode, not “pause payment collection”) revokes the entitlement immediately. Pause payment collection leaves the Stripe subscription active, so the customer keeps access. A pause currently produces <code>BILLING_ISSUE</code>, <code>CANCELLATION</code> with <code>cancel_reason</code> <code>BILLING_ERROR</code>, and <code>EXPIRATION</code> with <code>expiration_reason</code> <code>BILLING_ERROR</code>. Payment failures use <code>BILLING_ERROR</code> too. RevenueCat says you cannot tell a pause from a payment failure from the webhook events alone. Check the subscription status in RevenueCat (<code>paused</code> versus <code>in_grace_period</code>, <code>in_billing_retry</code>, or <code>expired</code>) or in Stripe (<code>paused</code> versus <code>past_due</code> or <code>unpaid</code>) before the app tells someone their card was declined. RevenueCat does not send <code>SUBSCRIPTION_PAUSED</code> for Stripe. That event is the Google Play scheduled pause.</p>
+
+        <h2>What the Capacitor app should read</h2>
+        <p>Gate the screen on the entitlement, the same way the setup guide does. A billing issue is a second field, not a replacement for <code>isActive</code>. In <code>@revenuecat/purchases-capacitor</code>, <code>PurchasesEntitlementInfo.billingIssueDetectedAt</code> is an ISO-8601 string, or null when there is no billing issue or the issue has been resolved. The plugin README says the entitlement may still be active. RevenueCat’s customer-info reference adds that this timestamp can lag the store by multiple hours, and that platform server notifications shorten that lag.</p>
+        <p>The grace end is not on the entitlement. It is <code>PurchasesSubscriptionInfo.gracePeriodExpiresDate</code>, on <code>customerInfo.subscriptionsByProductIdentifier[productId]</code>. The plugin README says that field is nil if the customer has never been in a grace period, and that the date is when grace expires or expired. A non-null value can therefore be in the past. Compare it to now. The REST subscriber object is stricter: RevenueCat says <code>grace_period_expires_date</code> is null when the subscription is not in a grace period, and that a renewal after the customer fixes payment sets it back to null. For Stripe it stays null either way. The plugin’s <code>PeriodType</code> values, as of the README we read, are <code>NORMAL</code>, <code>TRIAL</code>, <code>INTRO</code>, and <code>PREPAID</code>. There is no grace member. Do not switch on <code>periodType</code> to detect this.</p>
+        <pre><code>import { Purchases, IN_APP_MESSAGE_TYPE } from '@revenuecat/purchases-capacitor';
+
+export function readPremiumAccess(customerInfo) {
+  const premium = customerInfo.entitlements.active['premium'];
+  const hasAccess = typeof premium !== 'undefined';
+  const billingIssueAt = premium?.billingIssueDetectedAt ?? null;
+
+  const productId = premium?.productIdentifier;
+  const subscription = productId
+    ? customerInfo.subscriptionsByProductIdentifier?.[productId]
+    : undefined;
+  const graceEndsAt = subscription?.gracePeriodExpiresDate ?? null;
+  const graceStillOpen =
+    graceEndsAt != null &amp;&amp; Date.parse(graceEndsAt) &gt; Date.now();
+
+  return { hasAccess, billingIssueAt, graceEndsAt, graceStillOpen };
+}
+
+// Configure once, on iOS and Android only. See the setup article.
+// Set shouldShowInAppMessagesAutomatically: false only if you will
+// call showInAppMessages yourself. The default is to show store messages.
+
+const listenerId = await Purchases.addCustomerInfoUpdateListener((info) => {
+  const access = readPremiumAccess(info);
+  // access.hasAccess stays true during a reported store grace period.
+  // access.billingIssueAt is set while a payment failure is unresolved.
+});
+
+await Purchases.showInAppMessages({
+  messageTypes: [IN_APP_MESSAGE_TYPE.BILLING_ISSUE],
+});</code></pre>
+        <p>Replace <code>'premium'</code> with your entitlement identifier. <code>showInAppMessages</code> is how you present the store’s billing-issue UI when you have turned automatic messages off. RevenueCat documents an automatic App Store sheet on iOS 16.4 and later: make a sandbox purchase on a device, background the app, turn off renewals under Settings → App Store → Sandbox Account → Manage, wait for the renewal to fail, and relaunch. The plugin says <code>showInAppMessages</code> needs iOS 16 or later, and that on older iOS the promise resolves immediately. Google Play’s in-app message is a snackbar with a link to fix the payment method in Play. Call it when the user opens the app, or leave the SDK’s automatic behavior on.</p>
+        <p>Use <code>billingIssueDetectedAt</code> on an <em>active</em> entitlement for the “you still have access, update your card” banner. <code>graceStillOpen</code> is extra detail for App Store and Play. It stays false for Stripe, because that date is null. If the entitlement is missing, look through <code>subscriptionsByProductIdentifier</code> for a subscription with <code>billingIssuesDetectedAt</code> set (the subscription field name is plural). The README says that field returns to nil when the billing issue is resolved. It does not say the field is cleared when the subscription expires, so a date on an inactive subscription is a hint that you should talk about a failed payment, not proof the user is still inside Play account hold. The paywall still follows the entitlement.</p>
+        <p>On the web, <code>@revenuecat/purchases-capacitor</code> does not run. The web app reads the same RevenueCat customer through your server, or through <code>@revenuecat/purchases-js</code> if you sell with the Web SDK. Send a Stripe subscriber to the <a href="https://docs.stripe.com/customer-management/configure-portal">Customer Portal</a>. Payment-method updates are on by default. The <a href="https://docs.stripe.com/customer-management/portal-deep-links">payment_method_update flow</a> sets <code>customer.invoice_settings.default_payment_method</code>. Stripe’s retries page says that if the failing subscription has its own <code>default_payment_method</code>, updating only the customer invoice default leaves retries on the old subscription method. Update the field that failed. A Stripe purchase still cannot be restored from the iPhone or Android app the way a store purchase can.</p>
+
+        <h2>What to write in Supabase</h2>
+        <p>The Capacitor cache is for the screen in front of the user. The API should trust the subscriber snapshot. After <code>BILLING_ISSUE</code>, <code>CANCELLATION</code>, <code>RENEWAL</code>, or <code>EXPIRATION</code>:</p>
+        <ol>
+          <li>Treat <code>BILLING_ISSUE</code> as a failed charge. Do not clear the entitlement from that event, or from <code>CANCELLATION</code> with <code>cancel_reason</code> <code>BILLING_ERROR</code>.</li>
+          <li>Call <code>GET /v1/subscribers/{app_user_id}</code> and upsert the Supabase row from whether the entitlement is active. Keep the row entitled through a reported grace period. Store <code>billing_issue_detected_at</code> if you want the web app to show the same banner. That column is not the revoke bit.</li>
+          <li>While the entitlement is active and a billing issue is open, point the user at the store payment sheet or the Stripe Customer Portal. Leave premium unlocked.</li>
+          <li>Revoke when the snapshot shows the entitlement inactive. That is the row you write after <code>EXPIRATION</code>, including <code>expiration_reason</code> <code>BILLING_ERROR</code>. When Play account hold is enabled, that is the start of account hold. If a later snapshot shows the entitlement active again (a recovery during Apple’s remaining billing retry, or Play’s <code>SUBSCRIPTION_RECOVERED</code>), grant access again. Do not wait for a reinstall.</li>
+          <li>If the events say billing failure and the subscription status says <code>paused</code>, tell the customer the subscription is paused. The webhook names will not do that for you.</li>
+          <li>Test the failure on each platform you ship, below. The Supabase row should match the RevenueCat entitlement, not the first event name that arrived.</li>
+        </ol>
+        <p>Map the RevenueCat app user id the way you already do for other webhooks: the Supabase <code>user.id</code> you passed to <code>Purchases.logIn</code>, plus aliases. Identity rules are in <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>.</p>
+
+        <h2>Offline cache is a different grace</h2>
+        <p>RevenueCat’s <a href="https://www.revenuecat.com/docs/test-and-launch/debugging/caching">caching doc</a> says that if an entitlement was active when the device went offline, it stays active for up to three days, and that after that it is no longer shown as active until the device reconnects. The same answer also says cached <code>CustomerInfo</code> is returned while offline until something invalidates the cache. Those two sentences describe the SDK cache, not an App Store or Play billing grace period. <code>logOut</code> clears the cache. Your API should not extend a billing grace period because a phone was in airplane mode, and it should not revoke a store grace period because the phone could not reach RevenueCat. The checklist’s offline section is the place for that cache. This article is the place for the store’s retry.</p>
+
+        <h2>How to test it</h2>
+        <p>A successful sandbox purchase does not exercise this path. The general sandbox and Play internal setup is in <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions end to end</a>. The failure-specific cases:</p>
+        <h3>App Store sandbox</h3>
+        <p>Turn Billing Grace Period on for sandbox before you turn it on for production. Apple says the 3, 16, and 28 day choices apply to production only. Sandbox lengths follow the tester’s subscription renewal rate. At the default rate (1 month = 5 minutes), Apple’s sandbox table is:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Sandbox billing retry and Billing Grace Period at the default renewal rate</caption>
+            <thead>
+              <tr>
+                <th scope="col">Duration</th>
+                <th scope="col">Renewal speed</th>
+                <th scope="col">Billing retry</th>
+                <th scope="col">Billing grace period</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1 week</th>
+                <td>3 minutes</td>
+                <td>10 minutes</td>
+                <td>3 minutes</td>
+              </tr>
+              <tr>
+                <th scope="row">1 month</th>
+                <td>5 minutes</td>
+                <td>10 minutes</td>
+                <td>5 minutes</td>
+              </tr>
+              <tr>
+                <th scope="row">2 months</th>
+                <td>10 minutes</td>
+                <td>10 minutes</td>
+                <td>5 minutes</td>
+              </tr>
+              <tr>
+                <th scope="row">3 months</th>
+                <td>15 minutes</td>
+                <td>10 minutes</td>
+                <td>5 minutes</td>
+              </tr>
+              <tr>
+                <th scope="row">6 months</th>
+                <td>30 minutes</td>
+                <td>10 minutes</td>
+                <td>5 minutes</td>
+              </tr>
+              <tr>
+                <th scope="row">1 year</th>
+                <td>1 hour</td>
+                <td>10 minutes</td>
+                <td>5 minutes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The other three speeds (every 3 minutes, every 30 minutes, every hour) are on Apple’s <a href="https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/">sandbox account settings</a> page. Sandbox subscriptions renew up to 12 times, then auto-renew turns off. RevenueCat’s way to surface the system sheet: real device, iOS 16.4 or later, sandbox purchase, background the app, disable renewals for the sandbox account, wait for the renewal to fail, relaunch. Confirm the entitlement stays active until sandbox grace ends, then drops, and that a recovery writes the Supabase row back to entitled. Apple’s “Interrupt Purchases” sandbox flag stops a purchase for an out-of-app step such as agreeing to terms. That is a purchase interruption, not a renewal grace period.</p>
+        <h3>Google Play license testers</h3>
+        <p>Google’s <a href="https://developer.android.com/google/play/billing/test/subscriptions">subscription testing</a> guide says license testers use “Test card, always approves” and “Test card, always declines.” The scenario tables on that same page label them “Test instrument, always approves” and “Test instrument, always declines.” Use the label the purchase sheet shows. For license testers, grace is shortened to 5 minutes and account hold to 10 minutes. A monthly test subscription renews in about 5 minutes, up to six times. You can also open Play Billing Lab, pick the subscription, and move it to grace or account hold. Play then switches the test payment method to decline, and switches it back to automatic approval when you restore the subscription. Acknowledge the test purchase before using those controls. Confirm the app keeps access during the grace state and blocks it during account hold, and that fixing the test instrument restores the same purchase.</p>
+        <h3>Stripe test clocks</h3>
+        <p>Stripe’s “decline after attaching” test card is <code>4000000000000341</code>. Attaching it to a customer succeeds, and later charges fail. Put it on the customer, then advance a <a href="https://docs.stripe.com/billing/testing">test clock</a> to the renewal, or start a short trial and let the first paid invoice fail. You should see <code>invoice.payment_failed</code> and a <code>past_due</code> subscription. Then confirm RevenueCat’s entitlement matches the failed-payment setting you saved: still active while Stripe leaves it past due and RevenueCat has not revoked, inactive after Stripe cancels or marks it unpaid. Replay the RevenueCat webhook and confirm one Supabase write.</p>
+
+        <h2>Short checklist</h2>
+        <ul class="list list--check">
+          <li>Billing Grace Period is a deliberate App Store Connect setting (3, 16, or 28 days, shorter for weekly). Play grace and account hold are on by default; read the lengths on the base plan.</li>
+          <li><code>BILLING_ISSUE</code> and <code>CANCELLATION</code> / <code>BILLING_ERROR</code> do not clear the Supabase entitlement.</li>
+          <li>The row changes when <code>GET /subscribers</code> shows the entitlement active or inactive. <code>EXPIRATION</code> with <code>BILLING_ERROR</code> is the unpaid end of grace.</li>
+          <li>The app banner uses <code>billingIssueDetectedAt</code> on an active entitlement. <code>gracePeriodExpiresDate</code> is compared to now, and it is null for Stripe.</li>
+          <li>Play account hold blocks access. A recovery unlocks from a new subscriber snapshot, without a second purchase.</li>
+          <li>A Stripe pause is distinguished with subscription status, because the webhook events match a payment failure.</li>
+          <li>Sandbox, Play Billing Lab or the declines test instrument, and a Stripe test clock have each been run once. The printable list is the <a href="/checklist/">entitlement checklist</a>.</li>
+        </ul>
+
+        <h2>When to hire this out</h2>
+        <p>If paid customers are already locked out while a store is retrying, or failed cards are still unlocking the API, a free fit check is the next step. We reply within 1–2 business days about whether the stack matches. If it does, we confirm scope in writing. If it does not, we say so. Public prices are in the fact box at the top of this page. Prefer to check the row yourself first? Use the <a href="/checklist/">free entitlement checklist</a>.</p>
+
+        <h2>Sources</h2>
+        <ul class="list list--check">
+          <li>RevenueCat, billing issues and grace periods: <a href="https://www.revenuecat.com/docs/subscription-guidance/how-grace-periods-work">https://www.revenuecat.com/docs/subscription-guidance/how-grace-periods-work</a></li>
+          <li>RevenueCat, webhook event flows: <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">https://www.revenuecat.com/docs/integrations/webhooks/event-flows</a></li>
+          <li>RevenueCat, event types and fields: <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields">https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields</a></li>
+          <li>RevenueCat, customer info: <a href="https://www.revenuecat.com/docs/customers/customer-info">https://www.revenuecat.com/docs/customers/customer-info</a></li>
+          <li>RevenueCat, Google Play renewal extensions: <a href="https://www.revenuecat.com/docs/customers/google-play-renewal-extensions">https://www.revenuecat.com/docs/customers/google-play-renewal-extensions</a></li>
+          <li>RevenueCat, Stripe billing (including pause): <a href="https://www.revenuecat.com/docs/web/integrations/stripe">https://www.revenuecat.com/docs/web/integrations/stripe</a></li>
+          <li>RevenueCat, SDK caching: <a href="https://www.revenuecat.com/docs/test-and-launch/debugging/caching">https://www.revenuecat.com/docs/test-and-launch/debugging/caching</a></li>
+          <li>@revenuecat/purchases-capacitor README (entitlement and subscription fields, showInAppMessages): <a href="https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md">https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md</a></li>
+          <li>Apple, enable Billing Grace Period: <a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/enable-billing-grace-period-for-auto-renewable-subscriptions/">https://developer.apple.com/help/app-store-connect/manage-subscriptions/enable-billing-grace-period-for-auto-renewable-subscriptions/</a></li>
+          <li>Apple, reducing involuntary churn: <a href="https://developer.apple.com/documentation/storekit/reducing-involuntary-subscriber-churn">https://developer.apple.com/documentation/storekit/reducing-involuntary-subscriber-churn</a></li>
+          <li>Apple, sandbox renewal rate, billing retry, and grace: <a href="https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/">https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/</a></li>
+          <li>Google Play, subscription lifecycle: <a href="https://developer.android.com/google/play/billing/lifecycle/subscriptions">https://developer.android.com/google/play/billing/lifecycle/subscriptions</a></li>
+          <li>Google Play, test subscriptions: <a href="https://developer.android.com/google/play/billing/test/subscriptions">https://developer.android.com/google/play/billing/test/subscriptions</a></li>
+          <li>Stripe, Smart Retries: <a href="https://docs.stripe.com/billing/revenue-recovery/smart-retries">https://docs.stripe.com/billing/revenue-recovery/smart-retries</a></li>
+          <li>Stripe, test clocks and the decline-after-attaching card: <a href="https://docs.stripe.com/billing/testing">https://docs.stripe.com/billing/testing</a> and <a href="https://docs.stripe.com/testing">https://docs.stripe.com/testing</a></li>
+          <li>Stripe, Customer Portal: <a href="https://docs.stripe.com/customer-management/configure-portal">https://docs.stripe.com/customer-management/configure-portal</a> and <a href="https://docs.stripe.com/customer-management/portal-deep-links">https://docs.stripe.com/customer-management/portal-deep-links</a></li>
+        </ul>
+      </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/setup-revenuecat-purchases-capacitor/">Set up @revenuecat/purchases-capacitor in a React app (iOS, Android, and Stripe on the web)</a></li>
+          <li><a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</a></li>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
+      <div class="article-cta">
+        <h2>Book a fit check</h2>
+        <p>If a failed renewal is already locking out paying customers, or leaving failed cards entitled, start with the free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a>, or <a href="/#contact">book a fit check</a>.</p>
+        <div class="ctas">
+          <a class="btn" href="/#contact">Book a fit check</a>
+          <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="foot">
+    <a class="loop" href="/">Back to AppContinuity</a>
+    <p class="mono small">© 2026 AppContinuity · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/checklist/">Checklist</a> · <a href="/articles/">Articles</a> · <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a></p>
+    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent service and is not affiliated with them.</p>
+  </footer>
+  <script type="module" src="/src/article.js"></script>
+</body>
+</html>
