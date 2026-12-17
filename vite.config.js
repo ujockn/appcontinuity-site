@@ -20,6 +20,7 @@ export default defineConfig({
         playreview: resolve(dir, 'articles/play-review-item-could-not-be-found/index.html'),
         sameaccess: resolve(dir, 'articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/index.html'),
         setup: resolve(dir, 'articles/setup-revenuecat-purchases-capacitor/index.html'),
+        grace: resolve(dir, 'articles/grace-periods-and-billing-retry/index.html'),
         about: resolve(dir, 'about/index.html'),
         privacy: resolve(dir, 'privacy/index.html'),
         checklist: resolve(dir, 'checklist/index.html'),
