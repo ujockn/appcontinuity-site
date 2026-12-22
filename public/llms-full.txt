@@ -24,6 +24,7 @@ Integration does not include a rebuild, a new backend, a move to new accounts, p
 
 ## Articles
 
+- [Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access](https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/): Treat PRODUCT_CHANGE as informative and write access from GET /subscribers. App Store upgrades take effect immediately and downgrades wait until the next renewal. A same-level crossgrade of a different duration also waits. On Google Play, a second purchase without a replacement can leave two subscriptions active; pass storeProductChangeInfo on Android. DEFERRED keeps the old plan until renewal. Stripe Customer Portal Switch plan is off by default. Monthly to yearly resets the billing date.
 - [Grace periods and billing retry: when a failed renewal should not revoke access](https://appcontinuity.com/articles/grace-periods-and-billing-retry/): Do not revoke on BILLING_ISSUE or on CANCELLATION with cancel_reason BILLING_ERROR. Re-fetch GET /subscribers and keep access while the entitlement is active. Apple billing retry lasts up to 60 days; Billing Grace Period is optional at 3, 16, or 28 days (weekly is 3 or 6). Play grace keeps access and account hold removes it; account hold defaults to 60 days minus the grace period. grace_period_expires_date is always null for Stripe. A Stripe pause sends the same webhook events as a payment failure.
 - [Set up @revenuecat/purchases-capacitor in a React app (iOS, Android, and Stripe on the web)](https://appcontinuity.com/articles/setup-revenuecat-purchases-capacitor/): Install and configure the official Capacitor plugin in a React app, including SPM, Android launchMode, Supabase app user IDs, offerings and paywalls, and Stripe web entitlements. The plugin does not support the browser.
 - [Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch](https://appcontinuity.com/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/): One Supabase user id, one RevenueCat entitlement, and a Stripe subscription attached to the same App User ID unlock web, iPhone and Android. Plus why the wrong subscription shows after an account switch (logIn, logOut, aliasing, restore behavior) and how to fix it.
@@ -42,7 +43,7 @@ Integration does not include a rebuild, a new backend, a move to new accounts, p
 ## Optional
 
 - [About AppContinuity](https://appcontinuity.com/about/): A longer description of the solo developer service, the sandbox acceptance guarantee, and independence from the vendors named above.
-- [Articles index](https://appcontinuity.com/articles/): The eight technical notes on this stack, plus links to the checklist and the starter repo.
+- [Articles index](https://appcontinuity.com/articles/): The nine technical notes on this stack, plus links to the checklist and the starter repo.
 - [Home](https://appcontinuity.com/): Service overview, process, prices, and the fit-check form.
 - [Privacy policy](https://appcontinuity.com/privacy/): How AppContinuity handles fit-check form data, contact email, and hosting. No ads and no sale of personal data.
 - [Contact](mailto:contact@appcontinuity.com): contact@appcontinuity.com for questions that are not a fit check.
