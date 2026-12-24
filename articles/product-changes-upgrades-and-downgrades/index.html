@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access — AppContinuity</title>
+  <meta name="description" content="A RevenueCat PRODUCT_CHANGE webhook is not the new entitlement. How App Store upgrades, Play replacement modes, and Stripe plan changes should update access in a Capacitor app." />
+  <link rel="canonical" href="https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
+  <meta name="theme-color" content="#05070d" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AppContinuity" />
+  <meta property="og:url" content="https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/" />
+  <meta property="og:title" content="Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access" />
+  <meta property="og:description" content="A RevenueCat PRODUCT_CHANGE webhook is not the new entitlement. How App Store upgrades, Play replacement modes, and Stripe plan changes should update access in a Capacitor app." />
+  <meta property="og:image" content="https://appcontinuity.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-22" />
+  <meta property="article:modified_time" content="2026-12-22" />
+  <meta property="article:author" content="AppContinuity" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access" />
+  <meta name="twitter:description" content="A RevenueCat PRODUCT_CHANGE webhook is not the new entitlement. How App Store upgrades, Play replacement modes, and Stripe plan changes should update access in a Capacitor app." />
+  <meta name="twitter:image" content="https://appcontinuity.com/og.png" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access",
+    "description": "A RevenueCat PRODUCT_CHANGE webhook is not the new entitlement. How App Store upgrades, Play replacement modes, and Stripe plan changes should update access in a Capacitor app.",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/"
+    },
+    "url": "https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/",
+    "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does a RevenueCat PRODUCT_CHANGE webhook mean the new subscription is already in effect?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. PRODUCT_CHANGE means a subscriber changed the product of their subscription. RevenueCat says the webhook is informative, and that it does not mean the new product is already in effect. expiration_at_ms is the expiration of the product the customer is changing from. When the change takes effect, RevenueCat sends RENEWAL on the App Store, or INITIAL_PURCHASE on Google Play. On Stripe, PRODUCT_CHANGE is sent when the change takes effect. With Stripe subscription change tracking, a change Stripe charges for immediately also sends RENEWAL; a change Stripe does not charge for at that moment sends only PRODUCT_CHANGE, at $0. Re-fetch GET /subscribers after the webhook and write the Supabase row from that snapshot. Make the handler idempotent on event.id."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When does an App Store upgrade take effect, and when does a downgrade take effect?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Apple ranks subscriptions inside a subscription group, with level 1 as the highest service. An upgrade to a higher level takes effect immediately, and Apple refunds the prorated unused amount of the original subscription. A downgrade to a lower level keeps the current subscription until the next renewal, then renews at the lower level and price. A crossgrade to an equivalent level starts immediately when both subscriptions have the same duration, and at the next renewal when the durations differ. A customer can hold one subscription per group. The customer makes the change; the developer cannot upgrade or downgrade the App Store subscription on their behalf."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why did a Google Play subscriber end up with two active subscriptions after buying a second plan?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Play replaces the current subscription only when the purchase is a product change that names the subscription being replaced. RevenueCat’s paywall docs say that without product-change configuration, a customer who buys a different product ends up with two active subscriptions running in parallel. A custom Capacitor paywall has to pass storeProductChangeInfo with the old product identifier. A switch between base plans of the same Play subscription uses the replacement mode set in Play Console. CHARGE_PRORATED_PRICE is valid only for an upgrade, where the price per unit of time increases."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I upgrade or downgrade a Play subscription from @revenuecat/purchases-capacitor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On Android, purchase the new package or store product with storeProductChangeInfo. Set oldProductIdentifier to the product the customer already holds, and set replacementMode to a STORE_REPLACEMENT_MODE value. RevenueCat documents that an omitted replacement mode defaults to WITHOUT_PRORATION. Google’s Play Billing default for a replacement is WITH_TIME_PRORATION, so the two defaults are different. Google recommends CHARGE_PRORATED_PRICE when upgrading to a more expensive tier, and DEFERRED when downgrading to a less expensive tier. DEFERRED needs Google server notifications. After a DEFERRED purchase, the returned CustomerInfo still describes the old plan until the current period ends. A RevenueCat Paywall can apply the replacement mode when Play product changes are configured on that paywall."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens when a Stripe subscriber switches from monthly to yearly?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Stripe treats a change of billing interval as a new period. It credits unused time on the old price, charges the new price, and resets the billing date. With proration_behavior set to none, Stripe still resets the date and bills immediately, and it skips the credit for unused time. In the Customer Portal, Switch plan is off until you turn it on. If you import Stripe subscriptions into RevenueCat, re-post the subscription after the change, or enable Stripe server notifications, so RevenueCat records the new price. A Stripe subscription is changed on the web. The Capacitor app cannot change it the way it changes an App Store or Play subscription."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I revoke premium when PRODUCT_CHANGE arrives if monthly and yearly both unlock the same entitlement?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Keep premium while GET /subscribers still shows the entitlement active. If every plan maps to the same entitlement, a product change leaves that entitlement in place, and the row should follow the snapshot rather than the event name. If the new product maps to a different entitlement, a period-end downgrade keeps the old entitlement until the change takes effect. Update any stored product identifier from the same snapshot. Revoke only when the snapshot shows the entitlement inactive."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Apply a subscription product change without granting or revoking the wrong access",
+    "description": "Handle App Store, Google Play, and Stripe upgrades and downgrades in a React Capacitor app so PRODUCT_CHANGE stays informative and the entitlement follows the subscriber snapshot.",
+    "totalTime": "PT2H",
+    "mainEntityOfPage": "https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/",
+    "url": "https://appcontinuity.com/articles/product-changes-upgrades-and-downgrades/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Treat PRODUCT_CHANGE as informative",
+        "text": "Do not grant or revoke access from PRODUCT_CHANGE alone. expiration_at_ms belongs to the product the customer is leaving. Re-fetch GET /subscribers and write the entitlement from that snapshot."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Rank App Store products in one subscription group",
+        "text": "Put monthly and yearly, or basic and premium, in the same subscription group and set levels so upgrades take effect immediately and downgrades wait until the next renewal."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Pass the old Play product on a replacement purchase",
+        "text": "On Android, call purchasePackage or purchaseStoreProduct with storeProductChangeInfo naming the product the customer already holds, and choose a replacement mode on purpose. Without that, Play can leave two subscriptions active."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Change a Stripe plan on the web and refresh RevenueCat",
+        "text": "Turn on Switch plan in the Customer Portal if customers should change plans there. After the Stripe subscription updates, re-post it to RevenueCat or rely on Stripe server notifications, then re-read the subscriber."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Keep one billing source per customer",
+        "text": "Send an App Store subscriber to the App Store, a Play subscriber to Play, and a Stripe subscriber to the web. A second store purchase is a second subscription, not a product change."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Test an upgrade and a deferred downgrade",
+        "text": "In App Store sandbox, Play internal testing, and a Stripe test clock, confirm an immediate upgrade unlocks from the new snapshot and a period-end downgrade keeps the old plan until renewal."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="AppContinuity, home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="16" cy="16" r="4.2" fill="#7cf2d0"/><circle cx="16" cy="5" r="2" fill="currentColor"/><circle cx="25.5" cy="21.5" r="2" fill="currentColor"/><circle cx="6.5" cy="21.5" r="2" fill="currentColor"/></svg>
+      <span>AppContinuity</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="/#problem">Problem</a>
+      <a href="/#scope">Scope</a>
+      <a href="/#process">Process</a>
+      <a href="/#fit">Fit</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/articles/" aria-current="page">Articles</a>
+      <a href="/checklist/">Checklist</a>
+      <a href="/about/">About</a>
+      <a href="/#contact-us">Contact</a>
+    </nav>
+    <div class="top__actions">
+      <a class="btn btn--small" href="/#contact">Book a fit check</a>
+    </div>
+  </header>
+  <main id="main" class="article-main">
+    <article class="article">
+      <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
+      <h1>Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access</h1>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 22 December 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
+      <div class="prose">
+        <p>A monthly subscriber taps Yearly, or Pro, and support then sees two opposite bugs: the app still shows the old plan after an upgrade that already charged, or the app drops Pro the moment a downgrade is scheduled for next month. On this stack — React, Capacitor, Supabase Auth, RevenueCat, Stripe on the web — both bugs usually come from treating <code>PRODUCT_CHANGE</code> as “the new product is live.” We checked the RevenueCat, Apple, Google Play, and Stripe pages linked below on 22 December 2026. Where those pages disagree, this article says so.</p>
+        <p>The short version: <code>PRODUCT_CHANGE</code> is informative. Access follows the entitlement on <code>GET /subscribers</code>. An App Store upgrade and a Play replacement that is not <code>DEFERRED</code> take effect immediately. An App Store downgrade, a same-tier crossgrade of a different duration, and Play <code>DEFERRED</code> wait until the current period ends. The webhook map this sits next to is in <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>. The install and identity wiring is in <a href="/articles/setup-revenuecat-purchases-capacitor/">setting up @revenuecat/purchases-capacitor</a>.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Does a RevenueCat PRODUCT_CHANGE webhook mean the new subscription is already in effect?</dt>
+              <dd>No. PRODUCT_CHANGE means a subscriber changed the product of their subscription. RevenueCat says the webhook is informative, and that it does not mean the new product is already in effect. expiration_at_ms is the expiration of the product the customer is changing from. When the change takes effect, RevenueCat sends RENEWAL on the App Store, or INITIAL_PURCHASE on Google Play. On Stripe, PRODUCT_CHANGE is sent when the change takes effect. With Stripe subscription change tracking, a change Stripe charges for immediately also sends RENEWAL; a change Stripe does not charge for at that moment sends only PRODUCT_CHANGE, at $0. Re-fetch GET /subscribers after the webhook and write the Supabase row from that snapshot. Make the handler idempotent on event.id.</dd>
+            </div>
+            <div>
+              <dt>When does an App Store upgrade take effect, and when does a downgrade take effect?</dt>
+              <dd>Apple ranks subscriptions inside a subscription group, with level 1 as the highest service. An upgrade to a higher level takes effect immediately, and Apple refunds the prorated unused amount of the original subscription. A downgrade to a lower level keeps the current subscription until the next renewal, then renews at the lower level and price. A crossgrade to an equivalent level starts immediately when both subscriptions have the same duration, and at the next renewal when the durations differ. A customer can hold one subscription per group. The customer makes the change; the developer cannot upgrade or downgrade the App Store subscription on their behalf.</dd>
+            </div>
+            <div>
+              <dt>Why did a Google Play subscriber end up with two active subscriptions after buying a second plan?</dt>
+              <dd>Play replaces the current subscription only when the purchase is a product change that names the subscription being replaced. RevenueCat’s paywall docs say that without product-change configuration, a customer who buys a different product ends up with two active subscriptions running in parallel. A custom Capacitor paywall has to pass storeProductChangeInfo with the old product identifier. A switch between base plans of the same Play subscription uses the replacement mode set in Play Console. CHARGE_PRORATED_PRICE is valid only for an upgrade, where the price per unit of time increases.</dd>
+            </div>
+            <div>
+              <dt>How do I upgrade or downgrade a Play subscription from @revenuecat/purchases-capacitor?</dt>
+              <dd>On Android, purchase the new package or store product with storeProductChangeInfo. Set oldProductIdentifier to the product the customer already holds, and set replacementMode to a STORE_REPLACEMENT_MODE value. RevenueCat documents that an omitted replacement mode defaults to WITHOUT_PRORATION. Google’s Play Billing default for a replacement is WITH_TIME_PRORATION, so the two defaults are different. Google recommends CHARGE_PRORATED_PRICE when upgrading to a more expensive tier, and DEFERRED when downgrading to a less expensive tier. DEFERRED needs Google server notifications. After a DEFERRED purchase, the returned CustomerInfo still describes the old plan until the current period ends. A RevenueCat Paywall can apply the replacement mode when Play product changes are configured on that paywall.</dd>
+            </div>
+            <div>
+              <dt>What happens when a Stripe subscriber switches from monthly to yearly?</dt>
+              <dd>Stripe treats a change of billing interval as a new period. It credits unused time on the old price, charges the new price, and resets the billing date. With proration_behavior set to none, Stripe still resets the date and bills immediately, and it skips the credit for unused time. In the Customer Portal, Switch plan is off until you turn it on. If you import Stripe subscriptions into RevenueCat, re-post the subscription after the change, or enable Stripe server notifications, so RevenueCat records the new price. A Stripe subscription is changed on the web. The Capacitor app cannot change it the way it changes an App Store or Play subscription.</dd>
+            </div>
+            <div>
+              <dt>Should I revoke premium when PRODUCT_CHANGE arrives if monthly and yearly both unlock the same entitlement?</dt>
+              <dd>Keep premium while GET /subscribers still shows the entitlement active. If every plan maps to the same entitlement, a product change leaves that entitlement in place, and the row should follow the snapshot rather than the event name. If the new product maps to a different entitlement, a period-end downgrade keeps the old entitlement until the change takes effect. Update any stored product identifier from the same snapshot. Revoke only when the snapshot shows the entitlement inactive.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <h2>What PRODUCT_CHANGE is</h2>
+        <p>RevenueCat sends <code>PRODUCT_CHANGE</code> when a subscriber changes the product of their subscription. The <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields">event reference</a> says this does not mean the new subscription is in effect immediately. The <a href="https://www.revenuecat.com/docs/subscription-guidance/managing-subscriptions">managing-subscriptions</a> page is more specific: treat the webhook as informative, and read <code>expiration_at_ms</code> as the expiration of the product the customer is changing <em>from</em>.</p>
+        <p>When the change takes effect, the follow-up event depends on the store. RevenueCat’s <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">event flows</a> say an immediate App Store change sends <code>PRODUCT_CHANGE</code> with <code>RENEWAL</code>, and an immediate Google Play change sends <code>PRODUCT_CHANGE</code> with <code>INITIAL_PURCHASE</code>. A period-end change sends <code>PRODUCT_CHANGE</code> now, and <code>RENEWAL</code> at the next renewal on both stores. Stripe’s follow-up depends on whether Stripe charges at the change, covered below.</p>
+        <p>On App Store, deferred Play changes, and RevenueCat Billing, <code>new_product_id</code> is the product the subscriber switched to, and <code>product_id</code> is the product they switched from. Stripe <code>PRODUCT_CHANGE</code> events do not include <code>new_product_id</code>. Configurations that identify products by Stripe price ID send <code>price_id</code> and <code>new_price_id</code>. <code>items</code> and <code>new_items</code> may list Stripe subscription items before and after the change; RevenueCat says those fields are rolling out gradually, so a missing key is not proof the change failed. The handler shape — verify the webhook, dedupe on <code>event.id</code>, <code>GET /subscribers</code>, write the entitlement — is the one in the <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds and transfers article</a>. Apply it here too.</p>
+        <p>If monthly and yearly both unlock <code>premium</code>, a product change does not answer “is this person paid?” It answers “which product is on the receipt, and when does that product take over?” Gate the API on the entitlement. Store the product identifier only if a screen needs to say Monthly or Yearly.</p>
+
+        <p class="inline-cta">The free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> is the place to confirm every store product maps to the entitlement the apps actually check.</p>
+
+        <h2>App Store: levels decide upgrade, downgrade, and crossgrade</h2>
+        <p>Apple’s <a href="https://developer.apple.com/app-store/subscriptions/">auto-renewable subscriptions</a> page and <a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/offer-auto-renewable-subscriptions/">App Store Connect help</a> put every subscription in a subscription group. A customer can hold one subscription per group. One group is the usual setup for monthly and yearly of the same service, or for basic and premium of that service. A second group is for a second subscription the customer is meant to hold at the same time. Two groups for one service is how someone ends up billed twice.</p>
+        <p>Levels rank the products in the group. Level 1 is the highest service. Products with the same service and different durations can share a level. Apple’s timing:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>App Store product-change timing from Apple’s subscription ranking rules</caption>
+            <thead>
+              <tr>
+                <th scope="col">Change</th>
+                <th scope="col">When it takes effect</th>
+                <th scope="col">What Apple does with money already paid</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Upgrade (higher level)</th>
+                <td>Immediately</td>
+                <td>Refunds the prorated unused amount of the original subscription</td>
+              </tr>
+              <tr>
+                <th scope="row">Downgrade (lower level)</th>
+                <td>At the next renewal</td>
+                <td>The current subscription continues until that renewal, then renews at the lower level and price</td>
+              </tr>
+              <tr>
+                <th scope="row">Crossgrade, same duration</th>
+                <td>Immediately, for pay-up-front subscriptions of the same duration</td>
+                <td>The new subscription begins immediately</td>
+              </tr>
+              <tr>
+                <th scope="row">Crossgrade, different duration</th>
+                <td>At the next renewal</td>
+                <td>The current subscription continues until that renewal</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>If you want someone who moves from monthly Pro to yearly Pro to keep Pro until the month ends, put those two products on the same level. Apple then treats the move as a crossgrade of a different duration, which waits until the next renewal. If yearly Pro sits on a higher level than monthly Pro, Apple treats the move as an upgrade and switches immediately, with a prorated refund of the unused month. Rank the group for the access you want, then map both products to the entitlements those levels actually grant.</p>
+        <p>RevenueCat’s managing-subscriptions page says no extra iOS code is required for upgrades, downgrades, and crossgrades. The customer changes the plan in the app or in App Store subscription settings, and Apple applies the group rules. Developers cannot change an App Store subscription on the customer’s behalf. RevenueCat also documents an introductory-offer case: an upgrade during a free trial or other introductory period can leave two products in the same group active at once, because Apple keeps the introductory offer running alongside the upgraded product. Read both from the subscriber snapshot. Do not assume one product id.</p>
+        <p>Apple’s prorated refund on an upgrade does not show on RevenueCat’s Customer History page. RevenueCat says the prorated amount is still used in charts and overview data. A missing refund line in Customer History is not proof the upgrade failed.</p>
+
+        <h2>Google Play: a second purchase is not a replacement</h2>
+        <p>Play’s <a href="https://developer.android.com/google/play/billing/subscriptions">subscription</a> page says a plan change is a new purchase that replaces the current one, and that you choose a replacement mode. That mode decides when the entitlement changes and how unused time on the current period is applied. RevenueCat’s <a href="https://www.revenuecat.com/docs/tools/paywalls/creating-paywalls/product-changes">Play product-change paywall</a> page says that without product-change configuration, a customer who buys a different product ends up with two active subscriptions running in parallel. That is the Play bug that looks like “upgrade did nothing, and now they are billed twice.”</p>
+        <p>Two Play paths are easy to mix up:</p>
+        <ul class="list list--check">
+          <li><strong>Same subscription, different base plan.</strong> Monthly and yearly of one Play subscription. Play uses the default replacement mode set in Play Console: Charge immediately (<code>CHARGE_FULL_PRICE</code>) or Charge at the next billing date (<code>WITHOUT_PRORATION</code>). RevenueCat’s paywall product-change setting applies when the customer switches between <em>different</em> products.</li>
+          <li><strong>Different subscription products.</strong> Basic and premium as two Play subscriptions. The purchase has to name the old product and a replacement mode. A custom Capacitor paywall does that with <code>storeProductChangeInfo</code>.</li>
+        </ul>
+        <p>Google’s replacement modes, as RevenueCat’s managing-subscriptions page describes them:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Play replacement modes and when the new plan takes effect</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">When the new plan starts</th>
+                <th scope="col">Charge</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>WITHOUT_PRORATION</code></th>
+                <td>Immediately</td>
+                <td>Full price of the new plan on the old plan’s expiration date. RevenueCat’s default if you omit a mode.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>WITH_TIME_PRORATION</code></th>
+                <td>Immediately</td>
+                <td>Unused time on the old plan pushes out the first charge of the new plan. Google’s Play Billing default. Play rejects this mode when switching between subscription options of the same product.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>CHARGE_PRORATED_PRICE</code></th>
+                <td>Immediately</td>
+                <td>Price difference for the remaining period. Billing cycle stays the same. Only valid for an upgrade, where price per unit of time increases.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>CHARGE_FULL_PRICE</code></th>
+                <td>Immediately</td>
+                <td>Full price of the new plan now, plus remaining prorated time from the old plan.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>DEFERRED</code></th>
+                <td>When the old plan expires</td>
+                <td>New price at that renewal. Google recommends this for a downgrade. Google server notifications are required for <code>DEFERRED</code> to work properly.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Google’s <a href="https://developer.android.com/google/play/billing/subscriptions#replacement-recommendations">replacement recommendations</a> are <code>CHARGE_PRORATED_PRICE</code> for an upgrade to a more expensive tier, and <code>DEFERRED</code> for a downgrade to a less expensive tier. For an upgrade during a free trial, Google recommends <code>WITHOUT_PRORATION</code> if the trial should continue, and <code>CHARGE_PRORATED_PRICE</code> if the trial should end. RevenueCat’s paywall classifier uses price per unit of time, so monthly $9.99 to yearly $59.99 is treated as a downgrade (about $5.00 a month) and uses the downgrade replacement mode, Deferred by default, even though the customer pays more up front. If that is the wrong customer experience for your yearly plan, set the paywall modes yourself, or pass the mode in the purchase call.</p>
+        <p>Play also restricts modes in a few switches. Moving onto a prepaid plan allows only <code>CHARGE_FULL_PRICE</code>. Switching base plans inside the same subscription onto an auto-renewing plan allows <code>CHARGE_FULL_PRICE</code> or <code>WITHOUT_PRORATION</code>. An invalid mode fails the purchase.</p>
+
+        <h3>DEFERRED still looks like the old plan</h3>
+        <p>With <code>DEFERRED</code>, Play returns a successful purchase immediately, and that purchase stays associated with the old product until the current period ends. Google’s page says <code>queryPurchasesAsync()</code> keeps returning the old product until the deferred replacement happens, then returns the new product. RevenueCat’s Android notes say the <code>CustomerInfo</code> from the purchase callback still describes the old plan. Code that writes the new product id from that callback will write the old one. Treat a deferred change as scheduled. Keep the entitlement the snapshot currently grants, and let the later <code>RENEWAL</code> plus a new <code>GET /subscribers</code> tell you the new plan is live. RevenueCat’s event flows say every Play mode except <code>DEFERRED</code> is an immediate change and sends <code>INITIAL_PURCHASE</code>.</p>
+        <p>For Play products set up in RevenueCat after February 2023, webhook <code>product_id</code> uses <code>&lt;subscription_id&gt;:&lt;base_plan_id&gt;</code>. Pass the identifier RevenueCat uses for the product the customer currently holds. The <a href="/articles/play-review-item-could-not-be-found/">Play review article</a> covers why a base plan can be missing from the paywall in the first place.</p>
+
+        <h2>What the Capacitor app should do on Android</h2>
+        <p>On iOS, purchase the new package the same way you purchase the first one. Apple applies the subscription group. On Android, a customer who already holds a Play subscription needs a replacement purchase. The Capacitor plugin’s current option is <code>storeProductChangeInfo</code>. <code>googleProductChangeInfo</code> is the older shape; if both are present, the plugin uses <code>storeProductChangeInfo</code>.</p>
+        <pre><code>import {
+  Purchases,
+  STORE_REPLACEMENT_MODE,
+} from '@revenuecat/purchases-capacitor';
+
+export async function replacePlaySubscription({
+  newPackage,
+  oldProductIdentifier,
+  replacementMode,
+}) {
+  const { customerInfo } = await Purchases.purchasePackage({
+    aPackage: newPackage,
+    storeProductChangeInfo: {
+      oldProductIdentifier,
+      replacementMode,
+    },
+  });
+
+  // Gate on the entitlement the snapshot currently grants.
+  // After DEFERRED, this still describes the old plan until renewal.
+  const premium = customerInfo.entitlements.active['premium'];
+  return {
+    hasAccess: typeof premium !== 'undefined',
+    productIdentifier: premium?.productIdentifier ?? null,
+  };
+}
+
+// Upgrade to a higher price-per-time tier:
+await replacePlaySubscription({
+  newPackage: proPackage,
+  oldProductIdentifier: currentPlayProductId,
+  replacementMode: STORE_REPLACEMENT_MODE.CHARGE_PRORATED_PRICE,
+});
+
+// Downgrade, scheduled for the end of the current period:
+await replacePlaySubscription({
+  newPackage: basicPackage,
+  oldProductIdentifier: currentPlayProductId,
+  replacementMode: STORE_REPLACEMENT_MODE.DEFERRED,
+});</code></pre>
+        <p>Replace <code>'premium'</code> with your entitlement identifier. Read <code>currentPlayProductId</code> from the active entitlement’s <code>productIdentifier</code>, or from the Play subscription the customer currently holds, in the identifier form RevenueCat uses. If you omit <code>replacementMode</code>, RevenueCat documents the default as <code>WITHOUT_PRORATION</code>. Google’s native default is <code>WITH_TIME_PRORATION</code>. The Capacitor README lists both <code>WITHOUT_PRORATION</code> and <code>WITH_TIME_PRORATION</code> as a default in different tables; use the value you pass, and do not rely on an omitted mode.</p>
+        <p>If you present a RevenueCat Paywall, configure Play Store only: Replacement mode in the Paywall Editor, then publish. On supported SDK versions the paywall applies that mode when an existing Play subscriber buys a different product. The paywall docs list purchases-android 9.21.0 and up for that path; Capacitor SDK 15 sits above that. A custom paywall still needs the purchase call above. If the customer picks the package they already own, Play can report that the item is already owned, which the SDK surfaces as <code>ProductAlreadyPurchasedError</code>.</p>
+        <p><code>customerInfo.managementURL</code> is the store’s subscription management page for App Store and Play, and the configured Stripe Customer Portal URL for a Stripe subscription. If no Stripe portal URL is configured, RevenueCat returns null. Use that URL for “manage subscription.” Use a replacement purchase, or the portal, for “change plan.”</p>
+        <p>On the web, <code>@revenuecat/purchases-capacitor</code> does not run. A Stripe subscriber changes plan in the Customer Portal or in your web app. RevenueCat’s Web SDK product-change flow is in beta, needs change paths in the dashboard, and needs a server-minted subscriber token. Use it only if that matches how you sell. A Stripe purchase still cannot be changed from the iPhone or Android app the way a store subscription can.</p>
+
+        <h2>Stripe: Switch plan is off until you turn it on</h2>
+        <p>Stripe is the web half of this stack. The <a href="https://docs.stripe.com/customer-management/configure-portal">Customer Portal</a> can let a customer switch plan, but that option is off by default. Prorate subscription updates is also off by default. Manage downgrades defaults to Update immediately, which applies the cheaper plan now. If you want a downgrade to wait until the period ends, turn on Manage downgrades and schedule it. The portal then attaches a subscription schedule. Follow Stripe’s notes on subscription schedules so a later update does not overwrite the pending change.</p>
+        <p>If your server updates the subscription itself, <a href="https://docs.stripe.com/api/subscriptions/update"><code>proration_behavior</code></a> decides the invoice:</p>
+        <ul class="list list--check">
+          <li><strong><code>create_prorations</code></strong> is the default. Stripe creates proration invoice items. Those items are invoiced immediately only in certain cases. A same-interval price change usually waits until the next invoice.</li>
+          <li><strong><code>always_invoice</code></strong> creates the prorations and invoices them immediately. Pair it with <code>payment_behavior=pending_if_incomplete</code> if the plan should change only after that payment succeeds.</li>
+          <li><strong><code>none</code></strong> skips prorations. Stripe still resets the billing date and bills immediately when the interval changes.</li>
+        </ul>
+        <p>Stripe’s update page says switching prices does not normally change the billing date or charge immediately, except when the billing interval changes, the subscription moves from free to paid, or a trial starts or ends. Monthly to yearly is that interval change: unused time on the monthly price is credited, the yearly price is charged, and the billing date resets. Negative prorations are credits on a later invoice. Stripe does not automatically refund them to the card.</p>
+        <p>RevenueCat only knows about that Stripe subscription if it is attached to the same App User ID the app passes to <code>Purchases.logIn</code>. That attach is the subject of <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a paywall</a> and <a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">same premium access on web, iPhone and Android</a>. After a plan change, re-post the Stripe subscription id to <code>POST /v1/receipts</code>, or enable Stripe server notifications, then re-read the subscriber. The same-access article notes that a Stripe cancellation can take up to two hours to appear unless you re-post. Treat a plan change the same way: confirm RevenueCat shows the new product before you tell the customer the apps have caught up.</p>
+
+        <h3>Subscription change tracking changes the Stripe webhooks</h3>
+        <p>RevenueCat’s <a href="https://www.revenuecat.com/docs/web/integrations/stripe">Stripe integration</a> page says configurations created on or after 11 November 2026 have subscription change tracking on. Older configurations can opt in from the dashboard when the Subscription Changes panel is available, and that enable cannot be undone. With tracking on, a mid-cycle change is its own transaction, priced at what Stripe collected. The webhook table on that page:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Stripe PRODUCT_CHANGE webhooks with subscription change tracking enabled</caption>
+            <thead>
+              <tr>
+                <th scope="col">Change</th>
+                <th scope="col">At the change</th>
+                <th scope="col">Later</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Plan change invoiced immediately (<code>always_invoice</code>)</th>
+                <td><code>PRODUCT_CHANGE</code> and <code>RENEWAL</code>, at the net amount</td>
+                <td>The next renewal sends its own <code>RENEWAL</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Downgrade invoiced immediately with nothing collected</th>
+                <td><code>PRODUCT_CHANGE</code> only, at $0</td>
+                <td>Later renewals paid from the credit are recorded at what Stripe collected</td>
+              </tr>
+              <tr>
+                <th scope="row">Plan change billed at the next renewal (<code>create_prorations</code>)</th>
+                <td><code>PRODUCT_CHANGE</code> at $0, no <code>RENEWAL</code></td>
+                <td>Two <code>RENEWAL</code> events that share a <code>transaction_id</code>. Dedupe on event <code>id</code>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Plan change with <code>proration_behavior=none</code></th>
+                <td><code>PRODUCT_CHANGE</code> at $0, no <code>RENEWAL</code></td>
+                <td>The next renewal is sent as usual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>If the Stripe configuration identifies products by Stripe product ID, a swap between two prices of the same Stripe product does not send <code>PRODUCT_CHANGE</code>. Identify products by price ID if monthly and yearly are two prices of one Stripe product and you need that webhook. Without subscription change tracking, RevenueCat’s event flows say an immediate Stripe change still sends <code>PRODUCT_CHANGE</code>, and a <code>RENEWAL</code> may keep the original <code>purchased_at_ms</code>. Write the Supabase row from <code>GET /subscribers</code> in either mode.</p>
+        <p>A plan change during a Stripe free trial switches the trial transaction to the new plan. Seat quantity changes send no RevenueCat event. This stack’s usual catalog is one entitlement, not seats.</p>
+
+        <h2>Keep the change on the store that already bills them</h2>
+        <p>A customer who pays Stripe on the web and then buys Yearly in the iPhone app has started a second subscription. The App Store purchase does not replace the Stripe subscription. The Play purchase does not replace it either. The reverse is also true: an App Store subscriber who checks out on the web now has two bills. Show the current plan, send them to <code>managementURL</code> or the Customer Portal, and offer a store purchase only when that store is the one that should bill them.</p>
+        <p>Identity still has to be right before any of this matters. The App User ID is the Supabase <code>user.id</code>. Rules are in <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>. A product change on the wrong customer is an account-switch bug, covered in the <a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">same premium access</a> article.</p>
+
+        <h2>What to write in Supabase</h2>
+        <p>The Capacitor cache is for the screen in front of the user. The API should trust the subscriber snapshot. After <code>PRODUCT_CHANGE</code>, <code>RENEWAL</code>, or <code>INITIAL_PURCHASE</code>:</p>
+        <ol>
+          <li>Treat <code>PRODUCT_CHANGE</code> as a scheduled or completed plan change. Do not clear the entitlement from that event.</li>
+          <li>Call <code>GET /v1/subscribers/{app_user_id}</code> and upsert the Supabase row from whether the entitlement is active. Store the product identifier from the snapshot if a screen needs it. That column is not the access bit.</li>
+          <li>If the snapshot still shows the old product, and the change is a downgrade or a different-duration crossgrade, keep the old access until a later snapshot shows the new product. Tell the customer the change is scheduled.</li>
+          <li>If the snapshot already shows the new product, write that. An immediate upgrade should unlock the new entitlement from this re-read, without a second purchase.</li>
+          <li>If Play shows two active subscriptions for the same person, the second purchase was not a replacement. Fix the purchase path, then refund or cancel the extra subscription in Play Console. Do not paper over it with a local premium flag.</li>
+          <li>Test the change on each platform you ship. The Supabase row should match the RevenueCat entitlement, not the first event name that arrived.</li>
+        </ol>
+        <p>Map the RevenueCat app user id the way you already do for other webhooks: the Supabase <code>user.id</code> you passed to <code>Purchases.logIn</code>, plus aliases.</p>
+
+        <h2>How to test it</h2>
+        <p>A first sandbox purchase does not exercise this path. The general sandbox and Play internal setup is in <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions end to end</a>. The change-specific cases:</p>
+        <h3>App Store sandbox</h3>
+        <p>Buy the lower or monthly product, then change to the higher or yearly product from the app or from the sandbox subscription settings. Confirm an upgrade shows the new product on <code>GET /subscribers</code> immediately, and that a downgrade keeps the old product until the accelerated renewal. Sandbox renewals are short; the testing article has the rates. Confirm a customer still holds only one subscription in the group.</p>
+        <h3>Google Play license testers</h3>
+        <p>Buy the first plan, then buy the second plan once without <code>storeProductChangeInfo</code> and once with it. The first run is the two-subscription failure. The second run should replace the first purchase. Repeat with <code>CHARGE_PRORATED_PRICE</code> for an upgrade and <code>DEFERRED</code> for a downgrade. After <code>DEFERRED</code>, confirm the app still shows the old plan, then wait for the license-tester renewal (about 5 minutes for a monthly test subscription) and confirm the new plan. Google server notifications need to be configured for that deferred switch to land in RevenueCat.</p>
+        <h3>Stripe test clocks</h3>
+        <p>Create a monthly subscription, advance a <a href="https://docs.stripe.com/billing/testing">test clock</a> into the period, then switch the price to yearly with the <code>proration_behavior</code> you use in production. Confirm Stripe’s invoice, then re-post the subscription and confirm RevenueCat’s product and entitlement. If Switch plan is on, run the same change from the Customer Portal. Replay the RevenueCat webhook and confirm one Supabase write.</p>
+
+        <h2>Short checklist</h2>
+        <ul class="list list--check">
+          <li>App Store products that should replace each other live in one subscription group, with levels that match the upgrade and downgrade timing you want.</li>
+          <li><code>PRODUCT_CHANGE</code> does not grant or revoke the Supabase entitlement. The row changes when <code>GET /subscribers</code> shows the entitlement and product.</li>
+          <li>A Play plan change names the old product. A custom paywall passes <code>storeProductChangeInfo</code>. A RevenueCat Paywall has Play replacement modes published.</li>
+          <li><code>DEFERRED</code> keeps the old plan until renewal. Google server notifications are on. The purchase callback is not treated as the new product.</li>
+          <li>Customer Portal Switch plan is a deliberate setting. After a Stripe plan change, RevenueCat is re-posted or updated from server notifications.</li>
+          <li>A Stripe subscriber is not offered an App Store or Play “upgrade,” and a store subscriber is not sent through Stripe Checkout for the same entitlement.</li>
+          <li>Sandbox upgrade, Play replacement, Play deferred downgrade, and a Stripe interval change have each been run once. The printable list is the <a href="/checklist/">entitlement checklist</a>.</li>
+        </ul>
+
+        <h2>When to hire this out</h2>
+        <p>If upgrades already leave the old plan on screen, or Play customers are paying for two subscriptions, a free fit check is the next step. We reply within 1–2 business days about whether the stack matches. If it does, we confirm scope in writing. If it does not, we say so. Public prices are in the fact box at the top of this page. Prefer to check the row yourself first? Use the <a href="/checklist/">free entitlement checklist</a>.</p>
+
+        <h2>Sources</h2>
+        <ul class="list list--check">
+          <li>RevenueCat, manage subscriptions (upgrades, downgrades, PRODUCT_CHANGE): <a href="https://www.revenuecat.com/docs/subscription-guidance/managing-subscriptions">https://www.revenuecat.com/docs/subscription-guidance/managing-subscriptions</a></li>
+          <li>RevenueCat, webhook event flows (product changes): <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">https://www.revenuecat.com/docs/integrations/webhooks/event-flows</a></li>
+          <li>RevenueCat, event types and fields: <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields">https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields</a></li>
+          <li>RevenueCat, Google Play product changes on paywalls: <a href="https://www.revenuecat.com/docs/tools/paywalls/creating-paywalls/product-changes">https://www.revenuecat.com/docs/tools/paywalls/creating-paywalls/product-changes</a></li>
+          <li>RevenueCat, Stripe billing and subscription change tracking: <a href="https://www.revenuecat.com/docs/web/integrations/stripe">https://www.revenuecat.com/docs/web/integrations/stripe</a></li>
+          <li>RevenueCat, Web SDK product changes (beta): <a href="https://www.revenuecat.com/docs/web/product-changes">https://www.revenuecat.com/docs/web/product-changes</a></li>
+          <li>@revenuecat/purchases-capacitor README (storeProductChangeInfo, STORE_REPLACEMENT_MODE): <a href="https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md">https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md</a></li>
+          <li>Apple, auto-renewable subscriptions and ranking: <a href="https://developer.apple.com/app-store/subscriptions/">https://developer.apple.com/app-store/subscriptions/</a></li>
+          <li>Apple, offer auto-renewable subscriptions and subscription levels: <a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/offer-auto-renewable-subscriptions/">https://developer.apple.com/help/app-store-connect/manage-subscriptions/offer-auto-renewable-subscriptions/</a></li>
+          <li>Google Play, upgrade, downgrade, and replacement modes: <a href="https://developer.android.com/google/play/billing/subscriptions">https://developer.android.com/google/play/billing/subscriptions</a></li>
+          <li>Stripe, Customer Portal plan changes: <a href="https://docs.stripe.com/customer-management/configure-portal">https://docs.stripe.com/customer-management/configure-portal</a></li>
+          <li>Stripe, prorations: <a href="https://docs.stripe.com/billing/subscriptions/prorations">https://docs.stripe.com/billing/subscriptions/prorations</a></li>
+          <li>Stripe, update a subscription: <a href="https://docs.stripe.com/api/subscriptions/update">https://docs.stripe.com/api/subscriptions/update</a></li>
+          <li>Stripe, pending updates: <a href="https://docs.stripe.com/billing/subscriptions/pending-updates">https://docs.stripe.com/billing/subscriptions/pending-updates</a></li>
+        </ul>
+      </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/grace-periods-and-billing-retry/">Grace periods and billing retry: when a failed renewal should not revoke access</a></li>
+          <li><a href="/articles/setup-revenuecat-purchases-capacitor/">Set up @revenuecat/purchases-capacitor in a React app (iOS, Android, and Stripe on the web)</a></li>
+          <li><a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</a></li>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
+      <div class="article-cta">
+        <h2>Book a fit check</h2>
+        <p>If an upgrade already leaves the old plan on screen, or a Play customer is paying for two subscriptions, start with the free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a>, or <a href="/#contact">book a fit check</a>.</p>
+        <div class="ctas">
+          <a class="btn" href="/#contact">Book a fit check</a>
+          <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="foot">
+    <a class="loop" href="/">Back to AppContinuity</a>
+    <p class="mono small">© 2026 AppContinuity · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/checklist/">Checklist</a> · <a href="/articles/">Articles</a> · <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a></p>
+    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent service and is not affiliated with them.</p>
+  </footer>
+  <script type="module" src="/src/article.js"></script>
+</body>
+</html>
