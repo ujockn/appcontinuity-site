@@ -22,6 +22,7 @@ export default defineConfig({
         setup: resolve(dir, 'articles/setup-revenuecat-purchases-capacitor/index.html'),
         grace: resolve(dir, 'articles/grace-periods-and-billing-retry/index.html'),
         productchange: resolve(dir, 'articles/product-changes-upgrades-and-downgrades/index.html'),
+        pending: resolve(dir, 'articles/pending-purchases-ask-to-buy-and-stripe-incomplete/index.html'),
         about: resolve(dir, 'about/index.html'),
         privacy: resolve(dir, 'privacy/index.html'),
         checklist: resolve(dir, 'checklist/index.html'),
