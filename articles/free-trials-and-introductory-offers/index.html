@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Free trials and introductory offers: when a trial should unlock access — AppContinuity</title>
+  <meta name="description" content="A free trial or introductory offer is paid access while the RevenueCat entitlement is active. How TRIAL, INTRO, Stripe trialing, and a cancel during the trial should update a Capacitor app." />
+  <link rel="canonical" href="https://appcontinuity.com/articles/free-trials-and-introductory-offers/" />
+  <link rel="describedby" href="https://appcontinuity.com/llms.txt" />
+  <meta name="theme-color" content="#05070d" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AppContinuity" />
+  <meta property="og:url" content="https://appcontinuity.com/articles/free-trials-and-introductory-offers/" />
+  <meta property="og:title" content="Free trials and introductory offers: when a trial should unlock access" />
+  <meta property="og:description" content="A free trial or introductory offer is paid access while the RevenueCat entitlement is active. How TRIAL, INTRO, Stripe trialing, and a cancel during the trial should update a Capacitor app." />
+  <meta property="og:image" content="https://appcontinuity.com/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-31" />
+  <meta property="article:modified_time" content="2026-12-31" />
+  <meta property="article:author" content="AppContinuity" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free trials and introductory offers: when a trial should unlock access" />
+  <meta name="twitter:description" content="A free trial or introductory offer is paid access while the RevenueCat entitlement is active. How TRIAL, INTRO, Stripe trialing, and a cancel during the trial should update a Capacitor app." />
+  <meta name="twitter:image" content="https://appcontinuity.com/og.png" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Free trials and introductory offers: when a trial should unlock access",
+    "description": "A free trial or introductory offer is paid access while the RevenueCat entitlement is active. How TRIAL, INTRO, Stripe trialing, and a cancel during the trial should update a Capacitor app.",
+    "datePublished": "2026-12-31",
+    "dateModified": "2026-12-31",
+    "author": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AppContinuity",
+      "url": "https://appcontinuity.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://appcontinuity.com/icon-512.png"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://appcontinuity.com/articles/free-trials-and-introductory-offers/"
+    },
+    "url": "https://appcontinuity.com/articles/free-trials-and-introductory-offers/",
+    "image": "https://appcontinuity.com/og.png"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Should a free trial unlock premium before the first charge?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, if the entitlement is active. Apple starts the subscription immediately and does not bill until the free trial ends. Google Play charges the full amount after the trial, and a cancel during the trial keeps the subscription active until the trial ends. Stripe says a trialing subscription can safely provision the product. On this stack, unlock from customerInfo.entitlements.active and from GET /subscribers, not from a $0 price and not from the paywall copy."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a $0 INITIAL_PURCHASE mean the customer did not subscribe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. RevenueCat sends INITIAL_PURCHASE when a new subscription is purchased, including a trial. period_type TRIAL means a free trial, and price can be 0. period_type INTRO means an introductory price, which is a paid discount, not a free trial. Write the Supabase row after re-fetching GET /subscribers and checking whether the entitlement is active. A $0 trial that started is not the same as a pending payment that has not finished."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if the customer cancels during the trial?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Keep access until the trial ends. RevenueCat sends CANCELLATION and leaves the entitlement active for the rest of the trial, then EXPIRATION when the trial duration elapses. Google Play says the same: a cancel during the free trial keeps the subscription active until the trial ends, and the customer is not charged. Apple asks customers to cancel at least 24 hours before the trial ends. RevenueCat notes that a cancel less than 24 hours before an Apple trial expires can produce CANCELLATION followed by RENEWAL."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How should a Capacitor paywall decide whether to show free-trial text?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Do not hardcode free-trial text. On iOS, checkTrialOrIntroductoryPriceEligibility is the eligibility check, and the store payment sheet still shows the real offer. Android always returns INTRO_ELIGIBILITY_STATUS_UNKNOWN for that call. On Google Play, read subscriptionOptions: an ineligible new-customer or upgrade offer is omitted. If you pass a package to the purchase call, RevenueCat applies the longest eligible free trial, else the cheapest eligible introductory offer, else the base plan. Offers tagged rc-ignore-offer are skipped."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should a Stripe trialing subscription unlock the Capacitor app?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When RevenueCat shows the entitlement active for the same App User ID. Stripe says trialing can safely provision the product, and the subscription becomes active when the first payment succeeds. That is different from incomplete, which waits for the first invoice. A Checkout trial can report payment_status paid after the $0 trial invoice. Attach the Stripe subscription to the Supabase user id, then let the iPhone and Android apps read the same entitlement. A store Restore button does not restore a Stripe trial."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which RevenueCat webhook means the trial converted to a paid subscription?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RENEWAL, often with is_trial_conversion true. RevenueCat says that field is included only on RENEWAL and means the previous period was a free trial. Access usually does not change at conversion if the entitlement was already active. Re-fetch GET /subscribers anyway, and update period type and expiration on the Supabase row. If the first paid charge fails, that is a billing issue, covered in the grace-period article, not a trial cancel."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Unlock paid access for a free trial or introductory offer",
+    "description": "Handle App Store introductory offers, Google Play trial offers, and Stripe trialing subscriptions in a React Capacitor app so premium follows the RevenueCat entitlement.",
+    "totalTime": "PT2H",
+    "mainEntityOfPage": "https://appcontinuity.com/articles/free-trials-and-introductory-offers/",
+    "url": "https://appcontinuity.com/articles/free-trials-and-introductory-offers/",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "name": "Unlock from the entitlement, including during a trial",
+        "text": "If entitlements.active contains the entitlement, grant access. A TRIAL or INTRO period is still an active entitlement. Do not wait for the first paid charge."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Show trial terms only when the store says the customer is eligible",
+        "text": "On iOS, check introductory eligibility and treat unknown as ineligible for the copy. On Android, read subscriptionOptions. Do not hardcode free-trial text."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Keep access after a cancel during the trial",
+        "text": "CANCELLATION during a trial does not revoke. Keep the Supabase row entitled until GET /subscribers shows the entitlement inactive, usually after EXPIRATION."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Attach a Stripe trial to the same App User ID",
+        "text": "A Stripe trialing subscription unlocks the Capacitor app only after it is attached to the Supabase user id. Restore purchases does not restore a Stripe trial."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Treat conversion as a renewal, not a new grant",
+        "text": "When the trial converts, RevenueCat sends RENEWAL. Re-fetch the subscriber and refresh expiration. If that first paid charge fails, follow the billing-issue path."
+      },
+      {
+        "@type": "HowToStep",
+        "name": "Test an eligible trial, an ineligible repurchase, and a cancel during the trial",
+        "text": "Use a fresh App Store sandbox account, a Play license tester, and a Stripe test clock. Confirm the entitlement is active during the trial, stays active after a cancel until expiry, and drops when the trial ends unpaid or cancelled."
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="AppContinuity, home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="16" cy="16" r="4.2" fill="#7cf2d0"/><circle cx="16" cy="5" r="2" fill="currentColor"/><circle cx="25.5" cy="21.5" r="2" fill="currentColor"/><circle cx="6.5" cy="21.5" r="2" fill="currentColor"/></svg>
+      <span>AppContinuity</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="/#problem">Problem</a>
+      <a href="/#scope">Scope</a>
+      <a href="/#process">Process</a>
+      <a href="/#fit">Fit</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/articles/" aria-current="page">Articles</a>
+      <a href="/checklist/">Checklist</a>
+      <a href="/about/">About</a>
+      <a href="/#contact-us">Contact</a>
+    </nav>
+    <div class="top__actions">
+      <a class="btn btn--small" href="/#contact">Book a fit check</a>
+    </div>
+  </header>
+  <main id="main" class="article-main">
+    <article class="article">
+      <p class="eyebrow mono"><a href="/articles/">Articles</a></p>
+      <h1>Free trials and introductory offers: when a trial should unlock access</h1>
+      <p class="byline"><a href="/about/">AppContinuity, solo developer</a> · Published 31 December 2026</p>
+      <aside class="fact-box">
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+      </aside>
+      <div class="prose">
+        <p>A customer starts a seven-day trial, opens the app, and meets a paywall because the first invoice was $0. Another customer cancels on day two and loses access immediately, even though Apple, Google, and Stripe still consider the trial running. On this stack — React, Capacitor, Supabase Auth, RevenueCat, Stripe on the web — both bugs usually come from treating “no money moved yet” as “not entitled.” We checked the RevenueCat, Apple, Google Play, and Stripe pages linked below on 31 December 2026. Where those pages disagree, this article says so.</p>
+        <p>The short version: a free trial or introductory offer is paid access while the entitlement is active. RevenueCat reports that period as <code>TRIAL</code> or <code>INTRO</code>. Stripe reports a free trial as <code>trialing</code>. A cancel during the trial keeps access until the trial ends. Access follows <code>customerInfo.entitlements.active</code> and <code>GET /subscribers</code>. A payment that has not finished is a different path, covered in <a href="/articles/pending-purchases-ask-to-buy-and-stripe-incomplete/">pending purchases</a>. A failed first charge after the trial is a billing issue, covered in <a href="/articles/grace-periods-and-billing-retry/">grace periods and billing retry</a>.</p>
+
+        <section class="quick-answers" aria-labelledby="quick-answers-heading">
+          <h2 id="quick-answers-heading">Quick answers</h2>
+          <dl>
+            <div>
+              <dt>Should a free trial unlock premium before the first charge?</dt>
+              <dd>Yes, if the entitlement is active. Apple starts the subscription immediately and does not bill until the free trial ends. Google Play charges the full amount after the trial, and a cancel during the trial keeps the subscription active until the trial ends. Stripe says a trialing subscription can safely provision the product. On this stack, unlock from customerInfo.entitlements.active and from GET /subscribers, not from a $0 price and not from the paywall copy.</dd>
+            </div>
+            <div>
+              <dt>Does a $0 INITIAL_PURCHASE mean the customer did not subscribe?</dt>
+              <dd>No. RevenueCat sends INITIAL_PURCHASE when a new subscription is purchased, including a trial. period_type TRIAL means a free trial, and price can be 0. period_type INTRO means an introductory price, which is a paid discount, not a free trial. Write the Supabase row after re-fetching GET /subscribers and checking whether the entitlement is active. A $0 trial that started is not the same as a pending payment that has not finished.</dd>
+            </div>
+            <div>
+              <dt>What happens if the customer cancels during the trial?</dt>
+              <dd>Keep access until the trial ends. RevenueCat sends CANCELLATION and leaves the entitlement active for the rest of the trial, then EXPIRATION when the trial duration elapses. Google Play says the same: a cancel during the free trial keeps the subscription active until the trial ends, and the customer is not charged. Apple asks customers to cancel at least 24 hours before the trial ends. RevenueCat notes that a cancel less than 24 hours before an Apple trial expires can produce CANCELLATION followed by RENEWAL.</dd>
+            </div>
+            <div>
+              <dt>How should a Capacitor paywall decide whether to show free-trial text?</dt>
+              <dd>Do not hardcode free-trial text. On iOS, checkTrialOrIntroductoryPriceEligibility is the eligibility check, and the store payment sheet still shows the real offer. Android always returns INTRO_ELIGIBILITY_STATUS_UNKNOWN for that call. On Google Play, read subscriptionOptions: an ineligible new-customer or upgrade offer is omitted. If you pass a package to the purchase call, RevenueCat applies the longest eligible free trial, else the cheapest eligible introductory offer, else the base plan. Offers tagged rc-ignore-offer are skipped.</dd>
+            </div>
+            <div>
+              <dt>When should a Stripe trialing subscription unlock the Capacitor app?</dt>
+              <dd>When RevenueCat shows the entitlement active for the same App User ID. Stripe says trialing can safely provision the product, and the subscription becomes active when the first payment succeeds. That is different from incomplete, which waits for the first invoice. A Checkout trial can report payment_status paid after the $0 trial invoice. Attach the Stripe subscription to the Supabase user id, then let the iPhone and Android apps read the same entitlement. A store Restore button does not restore a Stripe trial.</dd>
+            </div>
+            <div>
+              <dt>Which RevenueCat webhook means the trial converted to a paid subscription?</dt>
+              <dd>RENEWAL, often with is_trial_conversion true. RevenueCat says that field is included only on RENEWAL and means the previous period was a free trial. Access usually does not change at conversion if the entitlement was already active. Re-fetch GET /subscribers anyway, and update period type and expiration on the Supabase row. If the first paid charge fails, that is a billing issue, covered in the grace-period article, not a trial cancel.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <h2>What a trial is on this stack</h2>
+        <p>A free trial is a subscription period the customer can use before the regular price is charged. An introductory offer is the wider store term: Apple’s three types are a free trial, pay as you go, and pay up front. Pay as you go charges a reduced price each period for a set duration. Pay up front charges one introductory price for a set duration. Both still renew at the regular price when the introductory period ends. Google Play offers can contain a free-trial phase, an introductory-price phase, or both. After those phases, the subscription renews at the base-plan price.</p>
+        <p>None of those states is a pending purchase. The store or Stripe has already started the subscription. The customer should already have the entitlement. Unlocking only after the first paid renewal locks out every trial customer. Treating a $0 webhook as “ignore this event” does the same thing on the server.</p>
+        <p>Gate the screen on the entitlement. Use <code>periodType</code> for copy such as “trial ends on”, not as a second access check. The API should trust the subscriber snapshot, the same way it does after a refund or a product change. The webhook map this sits next to is in <a href="/articles/refunds-transfers-and-which-webhook-updates-access/">refunds, transfers, and which webhook actually updates access</a>.</p>
+
+        <p class="inline-cta">The free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a> is the place to confirm the app unlocks from the entitlement, including while a trial is still running.</p>
+
+        <h2>App Store: one introductory offer per subscription group</h2>
+        <p>Apple’s <a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/">introductory-offer</a> page says you can create an introductory offer for each subscription product, and that each person is eligible to redeem one introductory offer per subscription group. If a customer uses a free trial and then upgrades to another product in the same group that also has a free trial, they are not eligible for the second offer. You can have one current and one future introductory offer per storefront. Once created, an introductory offer cannot be edited; delete it and create a new one.</p>
+        <p>Apple’s <a href="https://developer.apple.com/documentation/storekit/implementing-introductory-offers-in-your-app">implementing introductory offers</a> page says new subscribers are always eligible. Lapsed subscribers who renew are eligible if they have not previously used an introductory offer for that product or any product in the same subscription group. Existing subscribers are not eligible for an introductory offer on any product in the same group, including when they upgrade, downgrade, or crossgrade, even if they never consumed an offer. Display the offer only after you know the customer is eligible. Apple’s older receipt advice is to check <code>is_trial_period</code> and <code>is_in_intro_offer_period</code>. On this stack, RevenueCat is the purchase client, so the app reads eligibility through the SDK and still lets the payment sheet have the last word.</p>
+        <p>RevenueCat’s <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers">free trials and promotional offers</a> page says Apple applies an introductory offer automatically when the customer is eligible. That is outside the Purchases SDK. If the payment sheet does not show the offer, check eligibility and wait for product propagation. RevenueCat says propagation can take longer than 24 hours, and one product can be ready before another. On iOS the SDK reads offers from StoreKit, while the dashboard reads them from App Store Connect. An offer can appear in the dashboard and still be missing in the app. When StoreKit does not return the offer, the eligibility check returns <code>noIntroOfferExists</code>, the same value as a product that never had an offer.</p>
+        <p>Apple’s <a href="https://support.apple.com/en-us/118428">cancel-a-subscription</a> page says that if the customer signed up for a trial and does not want to renew, they should cancel at least 24 hours before the trial ends. RevenueCat’s <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">event-flow</a> page repeats that Apple rule, and adds the support case: a cancel less than 24 hours before the trial expires can produce <code>CANCELLATION</code> followed by <code>RENEWAL</code>. Do not revoke on that cancel. Re-read the entitlement.</p>
+
+        <h2>Google Play: offers, eligibility, and a 3-day minimum trial</h2>
+        <p>Google’s <a href="https://support.google.com/googleplay/android-developer/answer/12154973">subscription</a> help says an offer is available only to users who meet the eligibility criteria, and that offers can provide a free trial, introductory pricing, or both, through one or more phases. A free-trial phase can last from 3 days to 3 years. After the offer phases, the subscription renews at the base-plan price. Play Console’s <a href="https://support.google.com/googleplay/android-developer/answer/140504">create-and-manage</a> page says you must state the offer terms in the app: how much the customer will be charged, how often, how to cancel, and whether a subscription is required to use the app.</p>
+        <p>Play has three eligibility criteria:</p>
+        <ul class="list list--check">
+          <li><strong>New customer acquisition.</strong> Play decides eligibility. You can require that the customer never had this subscription, or never had any subscription in the app. RevenueCat says an ineligible offer does not appear in <code>subscriptionOptions</code>.</li>
+          <li><strong>Upgrade.</strong> The customer must currently hold a specified subscription. An ineligible upgrade offer is also omitted from <code>subscriptionOptions</code>.</li>
+          <li><strong>Developer determined.</strong> Play does not evaluate eligibility. RevenueCat says these offers always appear in <code>subscriptionOptions</code>, and you decide whether to apply them. Developer-determined offers cannot be bought outside the app.</li>
+        </ul>
+        <p>Google’s <a href="https://developer.android.com/google/play/billing/subscriptions">subscriptions</a> page says Play verifies that the user has a valid payment method before a free trial starts. Some customers see that verification as a temporary hold. After the trial, Play charges the full subscription amount. If the customer cancels at any time during the free trial, the subscription stays active until the trial ends, and they are not charged when the trial ends.</p>
+        <p>Play promo codes are a separate path. RevenueCat’s <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/google-play-offers">Google Play offers</a> page says subscription promo codes are limited to a free trial, and that a promo-code trial overrides the subscription’s own free-trial length, even if the promo trial is longer. In the RevenueCat dashboard, a redeemed subscription promo code shows as a trial of the promotion’s length. Promo codes apply only to a backwards-compatible base plan.</p>
+
+        <h3>What the RevenueCat Android SDK applies automatically</h3>
+        <p>If you pass a <code>Package</code> or <code>StoreProduct</code> to the purchase call, RevenueCat applies an available free trial or introductory offer. The documented order is: the longest free trial the customer is eligible for; if there is none, the cheapest introductory period they are eligible for; otherwise the base plan. Tag an offer <code>rc-ignore-offer</code> if it should never be chosen by that automatic pick. Developer-determined offers are included in the automatic pick unless you tag them. The <a href="/articles/play-review-item-could-not-be-found/">Play review article</a> covers the failure that follows from hardcoding an offer token Play did not return for this account.</p>
+        <p>For more control, purchase a specific <code>subscriptionOptions</code> entry. <code>defaultOption</code> is the longest free trial or the cheapest introductory offer. A customer who already used a new-customer free trial will not see that offer in <code>subscriptionOptions</code>.</p>
+
+        <h2>What the Capacitor app should do</h2>
+        <p>Decide access from the entitlement. Read <code>periodType</code> only to explain the current period. The Capacitor plugin’s entitlement object documents <code>periodType</code> as <code>NORMAL</code>, <code>INTRO</code>, <code>TRIAL</code>, or <code>PREPAID</code>. If <code>periodType</code> is <code>TRIAL</code>, <code>expirationDate</code> is the trial expiration. RevenueCat’s CustomerInfo guide also lists a promotional period type. The Capacitor <code>PeriodType</code> union in the current plugin README does not include <code>PROMOTIONAL</code>. Webhooks do: <code>period_type</code> can be <code>TRIAL</code>, <code>INTRO</code>, <code>NORMAL</code>, <code>PROMOTIONAL</code>, or <code>PREPAID</code>. A promotional grant is a RevenueCat grant, not a store trial. Access still follows whether the entitlement is active.</p>
+        <pre><code>import {
+  Purchases,
+  INTRO_ELIGIBILITY_STATUS,
+} from '@revenuecat/purchases-capacitor';
+
+export function entitlementActive(customerInfo) {
+  const premium = customerInfo.entitlements.active['premium'];
+  return {
+    hasAccess: typeof premium !== 'undefined',
+    periodType: premium?.periodType ?? null,
+    expirationDate: premium?.expirationDate ?? null,
+    willRenew: premium?.willRenew ?? false,
+  };
+}
+
+export async function iosTrialCopy(productIdentifier) {
+  const result = await Purchases.checkTrialOrIntroductoryPriceEligibility({
+    productIdentifiers: [productIdentifier],
+  });
+  const status = result[productIdentifier]?.status;
+  // Unknown or ineligible: show the regular price, not trial text.
+  return status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_ELIGIBLE;
+}
+
+export function playHasFreeTrial(storeProduct) {
+  return Boolean(storeProduct.subscriptionOptions?.some(
+    (option) => option.freePhase != null,
+  ));
+}</code></pre>
+        <p>Replace <code>'premium'</code> with your entitlement identifier. The Capacitor <code>SubscriptionOption</code> documents <code>freePhase</code> as the free-trial pricing phase. Read the options the store returned. Do not hardcode a “7-day free trial” string. The iOS eligibility method is documented as iOS only. The Capacitor types say Android always returns <code>INTRO_ELIGIBILITY_STATUS_UNKNOWN</code>, and that the safe course on unknown is to show the non-intro price. RevenueCat’s eligibility check is best-effort. The payment sheet shows the real offer.</p>
+        <p>On iOS, <code>introPrice</code> on the store product is the introductory price StoreKit returned. A null <code>introPrice</code> can mean there is no offer, or that StoreKit has not propagated the offer yet. Do not treat a dashboard screenshot as proof the app can show the trial.</p>
+        <p>Identity still has to be right before any of this matters. The App User ID is the Supabase <code>user.id</code>. Rules are in <a href="/articles/mapping-supabase-auth-to-revenuecat/">mapping Supabase Auth user IDs to RevenueCat</a>. A trial started on an anonymous id, followed by <code>logIn</code>, is the alias case in that article. On the web, <code>@revenuecat/purchases-capacitor</code> does not run. The plugin install is in <a href="/articles/setup-revenuecat-purchases-capacitor/">setting up @revenuecat/purchases-capacitor</a>.</p>
+        <p>If the customer cancels during the trial, <code>willRenew</code> becomes false and <code>unsubscribeDetectedAt</code> can be set, while the entitlement stays active until <code>expirationDate</code>. Show “trial ends on” rather than locking the app. There can be a delay of a few hours before those fields match the store, unless platform server notifications are connected.</p>
+
+        <h2>Stripe: trialing is not incomplete</h2>
+        <p>Stripe is the web half of this stack. Stripe’s <a href="https://docs.stripe.com/billing/subscriptions/overview">subscription overview</a> says that if you create a trial to delay the first charge, the initial status is <code>trialing</code>, and the subscription becomes <code>active</code> when the trial ends and payment succeeds. The status table says a <code>trialing</code> subscription can safely provision the product. That is the opposite of <code>incomplete</code>, which waits up to 23 hours for the first invoice on a <code>charge_automatically</code> subscription with no trial. The pending-purchases article covers <code>incomplete</code>. Do not reuse that wait for a trial.</p>
+        <p>Stripe currently documents two trial integrations. The <a href="https://docs.stripe.com/billing/subscriptions/trials/free-trials">free trial periods</a> page is marked legacy and uses <code>trial_end</code> or <code>trial_period_days</code>. The trial must be 730 days or less. Stripe still creates an invoice at the start, for $0, with free-trial wording. Checkout’s <a href="https://docs.stripe.com/payments/checkout/free-trials">free-trial</a> page still documents <code>subscription_data.trial_period_days</code> and <code>subscription_data.trial_end</code>. Stripe’s newer recommendation for new integrations is <a href="https://docs.stripe.com/billing/subscriptions/trials">trial offers</a>, which need flexible billing mode and cannot be combined with <code>trial_end</code> or <code>trial_period_days</code>. A paid trial offer does not use <code>trialing</code>; Stripe says that status is <code>active</code>, <code>incomplete</code>, or <code>past_due</code>, because a paid trial needs a successful payment to begin. This stack’s usual web sale is Checkout. Read which trial path your Checkout Session actually creates before you copy a status rule from the other path.</p>
+        <p>By default, Checkout collects a payment method for use after the trial. You can start a trial without a payment method by setting <code>payment_method_collection=if_required</code>. Then <code>trial_settings.end_behavior.missing_payment_method</code> decides what happens if no payment method is present when the trial ends:</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Stripe trial end when no payment method is on file</caption>
+            <thead>
+              <tr>
+                <th scope="col">Setting</th>
+                <th scope="col">What Stripe does</th>
+                <th scope="col">Access note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>create_invoice</code> (default)</th>
+                <td>Creates an invoice. If it cannot be paid, the subscription moves to <code>past_due</code>.</td>
+                <td>A failed first charge is a billing issue, not a trial cancel.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>cancel</code></th>
+                <td>Cancels the subscription immediately.</td>
+                <td>Re-read RevenueCat. Do not keep a local trial flag after the entitlement ends.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>pause</code></th>
+                <td>Sets status to <code>paused</code>. Invoices stop until the subscription is resumed.</td>
+                <td>The grace-period article covers why a Stripe pause can look like a payment failure in RevenueCat webhooks.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Stripe’s <a href="https://docs.stripe.com/billing/subscriptions/webhooks">subscription webhooks</a> page says <code>customer.subscription.trial_will_end</code> is sent 3 days before the trial ends, or immediately if the trial is shorter than 3 days or is ended early. Stripe’s <a href="https://docs.stripe.com/billing/subscriptions/trials/manage-trial-compliance">trial compliance</a> page says that when reminder emails are enabled, Stripe sends a reminder 7 days before the trial ends, or as soon as a shorter trial begins. Those reminder emails are not sent in a sandbox. Card-network rules still apply if you send your own mail. None of those Stripe events is a RevenueCat webhook. After Stripe changes, re-read the RevenueCat subscriber for the same App User ID.</p>
+        <p>A Checkout Session for a trial can complete with <code>payment_status</code> of <code>paid</code> after the $0 trial invoice. That is not permission to skip RevenueCat. The pending-purchases article already notes that a free trial can report <code>paid</code>, and that <code>trialing</code> is not <code>incomplete</code>. Unlock the web app and the Capacitor app from the entitlement.</p>
+
+        <h3>When RevenueCat sees the Stripe trial</h3>
+        <p>RevenueCat only knows about that Stripe subscription if it is attached to the same App User ID the app passes to <code>Purchases.logIn</code>. That attach is the subject of <a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">why a Stripe subscriber hits a paywall</a> and <a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">same premium access on web, iPhone and Android</a>. RevenueCat’s Stripe setup page says free trials from external Stripe purchases are reflected in Charts and customer events. The short <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/stripe-free-trials">Stripe free trials</a> guide only covers adding trial days in Stripe. A store Restore button does not restore a Stripe trial. If the web success page unlocks from the URL alone, the iPhone app can still be right to show a paywall.</p>
+        <p>Store trial eligibility is per store account, not per Supabase user. Apple counts one introductory offer per subscription group on the Apple Account. Play’s new-customer rule is about entitlement to the subscription or the app. Stripe does not apply those store rules for you. A customer who already used an App Store trial can still start a Stripe trial unless you add your own check. If you need one trial per person across web and stores, that rule lives in your checkout, not in RevenueCat’s store eligibility APIs.</p>
+        <p>RevenueCat Billing is a different web path, with its own trial-eligibility settings. This stack’s usual web sale is Stripe Checkout attached to RevenueCat. Do not copy RevenueCat Billing’s “everyone can trial again” setting onto a Stripe Checkout trial.</p>
+
+        <h2>What to write in Supabase</h2>
+        <p>The Capacitor cache is for the screen in front of the user. The API should trust the subscriber snapshot. After a trial starts you should see <code>INITIAL_PURCHASE</code> with <code>period_type</code> of <code>TRIAL</code> or <code>INTRO</code>. Handle it the way the refunds article handles every other event:</p>
+        <ol>
+          <li>Do not refuse access because <code>price</code> is 0. A started trial is a purchase. A pending payment that has not finished is the other article.</li>
+          <li>When a webhook arrives, call <code>GET /v1/subscribers/{app_user_id}</code> and upsert the Supabase row from whether the entitlement is active. Make the handler idempotent on <code>event.id</code>.</li>
+          <li>If the snapshot shows the entitlement active, write that, including during <code>TRIAL</code> or <code>INTRO</code>. Store period type and expiration if the product UI needs them. Do not make <code>period_type === 'NORMAL'</code> a condition of access.</li>
+          <li>On <code>CANCELLATION</code> during a trial, keep the row entitled while the snapshot still shows the entitlement active. Revoke on <code>EXPIRATION</code>, after the re-read.</li>
+          <li>On <code>RENEWAL</code> with <code>is_trial_conversion</code>, refresh expiration and period type. Access usually stays the same. If the snapshot shows the entitlement inactive, the conversion charge failed or the trial ended unpaid.</li>
+          <li>If Stripe is <code>trialing</code> but RevenueCat has no entitlement, the attach is missing. Fix the App User ID. Do not invent a local premium flag on the web app only.</li>
+        </ol>
+        <p>Map the RevenueCat app user id the way you already do for other webhooks: the Supabase <code>user.id</code> you passed to <code>Purchases.logIn</code>, plus aliases. The REST customer sample uses a lowercase <code>period_type</code> of <code>normal</code>. Webhook <code>period_type</code> values are uppercase. Compare carefully if you store the field.</p>
+
+        <h2>How to test it</h2>
+        <p>A paid sandbox purchase with no trial does not exercise this path. The general sandbox and Play internal setup is in <a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">testing subscriptions end to end</a>. The trial-specific cases:</p>
+        <h3>App Store sandbox</h3>
+        <p>Use a fresh sandbox account. Apple’s <a href="https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/">sandbox account</a> page says the default renewal rate is 1 month = 5 minutes, and that subscriptions renew up to 12 times. Confirm the paywall shows trial terms only when the eligibility check says eligible, start the trial, and confirm the entitlement is active while <code>periodType</code> is <code>TRIAL</code> and the Supabase row is entitled. Let the shortened trial convert, and confirm <code>RENEWAL</code> with the entitlement still active. Repeat with a second purchase on the same account after the first trial: the paywall should not promise another introductory offer in the same subscription group. Clear the sandbox purchase history, or use a new account, before you retest eligibility. Apple’s sandbox page documents Clear Purchase History for that reset.</p>
+        <h3>Google Play license testers</h3>
+        <p>Google’s <a href="https://developer.android.com/google/play/billing/test/subscriptions">test subscriptions</a> page says a license-tester free trial lasts 3 minutes, and that introductory price periods use the same shortened length as the subscription test period. Test renewals renew a maximum of six times, not counting free trials and introductory periods. Start a trial with “Test card, always approves.” Confirm access during the 3-minute trial. Cancel during the trial and confirm access remains until the trial ends, with no charge. Play Billing Lab can let a license tester redeem a free trial or introductory offer again without a new account. Use that when you need a second eligibility pass. An ineligible account should not see the new-customer offer in <code>subscriptionOptions</code>.</p>
+        <h3>Stripe test clocks</h3>
+        <p>RevenueCat’s Stripe setup notes say Stripe Billing sandbox subscriptions use full subscription periods. Stripe trials are not shortened the way Play trials are. Start Checkout with a trial, confirm the entitlement is active while Stripe is <code>trialing</code>, and confirm the iPhone or Android app unlocks for the same Supabase user without a store purchase. A Stripe <a href="https://docs.stripe.com/billing/testing">test clock</a> can advance billing time in Stripe. RevenueCat says it continues to use real time, so customer status and events in RevenueCat may not match what the test clock shows. After the clock moves, re-read both Stripe and <code>GET /subscribers</code> before you trust the conversion. Repeat with a trial that has no payment method and <code>missing_payment_method</code> set to <code>cancel</code>, and confirm the entitlement ends when RevenueCat says it has. Replay the RevenueCat webhook and confirm one Supabase write. Stripe does not send trial reminder emails in a sandbox.</p>
+
+        <h2>Short checklist</h2>
+        <ul class="list list--check">
+          <li>A started free trial or introductory offer unlocks while the entitlement is active. A $0 price is not a reason to wait.</li>
+          <li><code>TRIAL</code> is a free trial. <code>INTRO</code> is a paid introductory price. Neither one is a pending payment.</li>
+          <li>A cancel during the trial keeps access until <code>EXPIRATION</code>. Apple’s 24-hour cancel window can produce <code>CANCELLATION</code> then <code>RENEWAL</code>.</li>
+          <li>iOS trial copy uses the eligibility check. Android trial copy uses <code>subscriptionOptions</code>. Free-trial text is not hardcoded.</li>
+          <li>Stripe <code>trialing</code> unlocks after the subscription is attached to the same App User ID. Restore purchases does not restore a Stripe trial.</li>
+          <li>Trial conversion is <code>RENEWAL</code>. The Supabase row still changes from <code>GET /subscribers</code>.</li>
+          <li>An eligible trial, an ineligible repurchase, a cancel during the trial, and a Stripe trial conversion have each been run once. The printable list is the <a href="/checklist/">entitlement checklist</a>.</li>
+        </ul>
+
+        <h2>When to hire this out</h2>
+        <p>If a trial already meets a paywall, or a cancelled trial stays unlocked after it ends, a free fit check is the next step. We reply within 1–2 business days about whether the stack matches. If it does, we confirm scope in writing. If it does not, we say so. Public prices are in the fact box at the top of this page. Prefer to check the row yourself first? Use the <a href="/checklist/">free entitlement checklist</a>.</p>
+
+        <h2>Sources</h2>
+        <ul class="list list--check">
+          <li>RevenueCat, free trials and promotional offers: <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers">https://www.revenuecat.com/docs/subscription-guidance/subscription-offers</a></li>
+          <li>RevenueCat, Google Play subscription offers and promo codes: <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/google-play-offers">https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/google-play-offers</a></li>
+          <li>RevenueCat, Stripe free trials: <a href="https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/stripe-free-trials">https://www.revenuecat.com/docs/subscription-guidance/subscription-offers/stripe-free-trials</a></li>
+          <li>RevenueCat, Stripe Billing setup and external Stripe trials: <a href="https://www.revenuecat.com/docs/web/integrations/stripe">https://www.revenuecat.com/docs/web/integrations/stripe</a></li>
+          <li>RevenueCat, webhook event types and fields: <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields">https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields</a></li>
+          <li>RevenueCat, webhook event flows, including trial conversion and cancel: <a href="https://www.revenuecat.com/docs/integrations/webhooks/event-flows">https://www.revenuecat.com/docs/integrations/webhooks/event-flows</a></li>
+          <li>RevenueCat, CustomerInfo and entitlement period type: <a href="https://www.revenuecat.com/docs/customers/customer-info">https://www.revenuecat.com/docs/customers/customer-info</a></li>
+          <li>@revenuecat/purchases-capacitor README (checkTrialOrIntroductoryPriceEligibility, periodType, introPrice, subscriptionOptions): <a href="https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md">https://github.com/RevenueCat/purchases-capacitor/blob/main/README.md</a></li>
+          <li>Apple, set up introductory offers: <a href="https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/">https://developer.apple.com/help/app-store-connect/manage-subscriptions/set-up-introductory-offers-for-auto-renewable-subscriptions/</a></li>
+          <li>Apple, implementing introductory offers: <a href="https://developer.apple.com/documentation/storekit/implementing-introductory-offers-in-your-app">https://developer.apple.com/documentation/storekit/implementing-introductory-offers-in-your-app</a></li>
+          <li>Apple, cancel a subscription and the 24-hour trial rule: <a href="https://support.apple.com/en-us/118428">https://support.apple.com/en-us/118428</a></li>
+          <li>Apple, sandbox renewal rates and clearing purchase history: <a href="https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/">https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings/</a></li>
+          <li>Google Play, understanding subscriptions, offers, and trial length: <a href="https://support.google.com/googleplay/android-developer/answer/12154973">https://support.google.com/googleplay/android-developer/answer/12154973</a></li>
+          <li>Google Play, create and manage subscription offers: <a href="https://support.google.com/googleplay/android-developer/answer/140504">https://support.google.com/googleplay/android-developer/answer/140504</a></li>
+          <li>Google Play, subscriptions, trial cancel, and payment-method verification: <a href="https://developer.android.com/google/play/billing/subscriptions">https://developer.android.com/google/play/billing/subscriptions</a></li>
+          <li>Google Play, test subscriptions and the 3-minute license-tester trial: <a href="https://developer.android.com/google/play/billing/test/subscriptions">https://developer.android.com/google/play/billing/test/subscriptions</a></li>
+          <li>Stripe, subscription statuses and trialing: <a href="https://docs.stripe.com/billing/subscriptions/overview">https://docs.stripe.com/billing/subscriptions/overview</a></li>
+          <li>Stripe, free trial periods: <a href="https://docs.stripe.com/billing/subscriptions/trials/free-trials">https://docs.stripe.com/billing/subscriptions/trials/free-trials</a></li>
+          <li>Stripe, Checkout free trials: <a href="https://docs.stripe.com/payments/checkout/free-trials">https://docs.stripe.com/payments/checkout/free-trials</a></li>
+          <li>Stripe, trial offers: <a href="https://docs.stripe.com/billing/subscriptions/trials">https://docs.stripe.com/billing/subscriptions/trials</a></li>
+          <li>Stripe, trial reminder emails and compliance: <a href="https://docs.stripe.com/billing/subscriptions/trials/manage-trial-compliance">https://docs.stripe.com/billing/subscriptions/trials/manage-trial-compliance</a></li>
+          <li>Stripe, subscription webhooks and trial_will_end: <a href="https://docs.stripe.com/billing/subscriptions/webhooks">https://docs.stripe.com/billing/subscriptions/webhooks</a></li>
+        </ul>
+      </div>
+      <nav class="related-reading" aria-labelledby="related-reading-heading">
+        <h2 id="related-reading-heading">Related reading</h2>
+        <ul>
+          <li><a href="/articles/pending-purchases-ask-to-buy-and-stripe-incomplete/">Pending purchases: Ask to Buy, Play delayed payment, and Stripe incomplete</a></li>
+          <li><a href="/articles/product-changes-upgrades-and-downgrades/">Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access</a></li>
+          <li><a href="/articles/grace-periods-and-billing-retry/">Grace periods and billing retry: when a failed renewal should not revoke access</a></li>
+          <li><a href="/articles/setup-revenuecat-purchases-capacitor/">Set up @revenuecat/purchases-capacitor in a React app (iOS, Android, and Stripe on the web)</a></li>
+          <li><a href="/articles/same-premium-access-on-web-iphone-android-with-stripe-revenuecat/">Same premium access on web, iPhone and Android with Stripe and RevenueCat — and fixing the wrong subscription after an account switch</a></li>
+          <li><a href="/articles/why-a-stripe-subscriber-hits-a-paywall/">Why a Stripe subscriber hits a paywall in your Capacitor iPhone app</a></li>
+          <li><a href="/articles/mapping-supabase-auth-to-revenuecat/">Mapping Supabase Auth user IDs to RevenueCat without granting the wrong person’s access</a></li>
+          <li><a href="/articles/refunds-transfers-and-which-webhook-updates-access/">Refunds, transfers, and which webhook actually updates access</a></li>
+          <li><a href="/articles/testing-subscriptions-in-sandbox-and-play-internal/">Testing subscriptions end to end in App Store sandbox and Play internal testing</a></li>
+          <li><a href="/articles/play-review-item-could-not-be-found/">Why Play review says the item you were attempting to purchase could not be found</a></li>
+        </ul>
+      </nav>
+      <div class="article-cta">
+        <h2>Book a fit check</h2>
+        <p>If a free trial already meets a paywall, or a cancelled trial stays unlocked after it ends, start with the free <a href="/checklist/">RevenueCat Capacitor Stripe entitlement checklist</a>, or <a href="/#contact">book a fit check</a>.</p>
+        <div class="ctas">
+          <a class="btn" href="/#contact">Book a fit check</a>
+          <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="foot">
+    <a class="loop" href="/">Back to AppContinuity</a>
+    <p class="mono small">© 2026 AppContinuity · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/checklist/">Checklist</a> · <a href="/articles/">Articles</a> · <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a></p>
+    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent service and is not affiliated with them.</p>
+  </footer>
+  <script type="module" src="/src/article.js"></script>
+</body>
+</html>
