@@ -217,7 +217,7 @@
               <tr>
                 <th scope="row">First store or RevenueCat-tracked purchase</th>
                 <td><code>INITIAL_PURCHASE</code> (sometimes <code>NON_RENEWING_PURCHASE</code> for lifetime or promo)</td>
-                <td>Mark entitled <strong>after</strong> <code>GET /subscribers</code> shows the entitlement active for that app user id. A pending Ask to Buy, Play delayed payment, or Stripe incomplete subscription is not this event yet. See <a href="/articles/pending-purchases-ask-to-buy-and-stripe-incomplete/">pending purchases</a></td>
+                <td>Mark entitled <strong>after</strong> <code>GET /subscribers</code> shows the entitlement active for that app user id. A pending Ask to Buy, Play delayed payment, or Stripe incomplete subscription is not this event yet. See <a href="/articles/pending-purchases-ask-to-buy-and-stripe-incomplete/">pending purchases</a>. A free trial is this event, with <code>period_type</code> <code>TRIAL</code>. See <a href="/articles/free-trials-and-introductory-offers/">free trials and introductory offers</a></td>
               </tr>
               <tr>
                 <th scope="row">Subscription continued</th>
@@ -337,6 +337,7 @@
       <nav class="related-reading" aria-labelledby="related-reading-heading">
         <h2 id="related-reading-heading">Related reading</h2>
         <ul>
+          <li><a href="/articles/free-trials-and-introductory-offers/">Free trials and introductory offers: when a trial should unlock access</a></li>
           <li><a href="/articles/pending-purchases-ask-to-buy-and-stripe-incomplete/">Pending purchases: Ask to Buy, Play delayed payment, and Stripe incomplete</a></li>
           <li><a href="/articles/product-changes-upgrades-and-downgrades/">Product changes: upgrades, downgrades, and when PRODUCT_CHANGE does not change access</a></li>
           <li><a href="/articles/grace-periods-and-billing-retry/">Grace periods and billing retry: when a failed renewal should not revoke access</a></li>
