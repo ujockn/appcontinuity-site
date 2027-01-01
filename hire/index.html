@@ -76,6 +76,13 @@
       },
       {
         "@type": "Offer",
+        "name": "Sync & Webhook Diagnostic",
+        "price": "150",
+        "priceCurrency": "USD",
+        "description": "A fixed-price, 3-day review that traces one Stripe and RevenueCat subscription sync or webhook issue. It inspects webhook logs, handlers, and app_user_id mapping for that issue, then ends with a written root cause and fix plan. No code changes."
+      },
+      {
+        "@type": "Offer",
         "name": "Continuity Audit",
         "price": "1250",
         "priceCurrency": "USD",
@@ -130,7 +137,15 @@
         "name": "Can I hire a freelancer to integrate RevenueCat and Stripe?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. AppContinuity is a solo developer service, which is freelance consulting rather than an agency. The public offers are a free fit check, a Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote."
+          "text": "Yes. AppContinuity is a solo developer service, which is freelance consulting rather than an agency. The public offers are a free fit check, a Sync & Webhook Diagnostic at $150, a Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the $150 Sync & Webhook Diagnostic?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a fixed-price, 3-day review that traces one Stripe and RevenueCat subscription sync or webhook issue, such as why a paid user lacks access or why a webhook does not update access. It inspects webhook logs, handlers, and app_user_id mapping for that one issue, then ends with a written root cause and fix plan. No code changes. Request a Stripe invoice through the fit check form or by emailing contact@appcontinuity.com, or order the Basic package on Fiverr: https://www.fiverr.com/appcontinuity/fix-or-build-stripe-and-revenuecat-web-to-mobile-subscription-sync. The 3-day delivery begins once the required access and test setup are in place. Read-only access is enough."
         }
       },
       {
@@ -181,15 +196,16 @@
       <p class="eyebrow mono">Hire</p>
       <h1>RevenueCat and Stripe integration consultant for Capacitor and hybrid apps</h1>
       <p class="lede">Hire AppContinuity, a solo developer service, for fixed-scope RevenueCat integration and sandbox acceptance testing. The stack is a React app wrapped with Capacitor, people signing in with Supabase Auth, RevenueCat on iPhone and Android, and Stripe web billing. Paid access gives the same answer on web, iPhone and Android.</p>
+      <p class="note">Registered RevenueCat Services Partner</p>
       <div class="ctas hire-ctas">
         <a class="btn" href="/#contact">Book a fit check</a>
         <a class="btn btn--ghost" href="/checklist/">Get the free checklist</a>
       </div>
       <aside class="fact-box">
-        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
+        <p>AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. AppContinuity is a Registered RevenueCat Services Partner. Public prices are a Sync &amp; Webhook Diagnostic at $150, Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</p>
       </aside>
       <div class="prose">
-        <p>This page is for founders who want to hire someone to do that work, rather than follow a how-to. AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supabase, Apple or Google. Work happens on a branch in your repository. Your RevenueCat, App Store Connect, Google Play, Stripe and Supabase accounts stay yours.</p>
+        <p>This page is for founders who want to hire someone to do that work, rather than follow a how-to. AppContinuity is an independent business and a Registered partner in RevenueCat's Services Partner Program. It is not employed by or acting for RevenueCat, and is not affiliated with Stripe, Supabase, Apple or Google. Work happens on a branch in your repository. Your RevenueCat, App Store Connect, Google Play, Stripe and Supabase accounts stay yours.</p>
 
         <h2>What you hire us to do</h2>
         <p>Integration covers three deliverables in your existing app:</p>
@@ -227,23 +243,30 @@
 
         <h2>Fixed scope and public prices</h2>
         <p>A free fit check first. Then a written audit, a fixed-price Integration, and optional monthly care after that work is done. Only one Integration runs at a time.</p>
+        <p>The smallest paid option is a $150 Sync &amp; Webhook Diagnostic for one Stripe and RevenueCat sync or webhook issue.</p>
       </div>
-      <div class="cards hire-cards">
+      <div class="cards cards--pricing hire-cards">
         <article class="card">
           <span class="card__n mono">01</span>
+          <p class="card__price mono">$150</p>
+          <h3>Sync &amp; Webhook Diagnostic</h3>
+          <p>A fixed-price, 3-day review that traces one Stripe and RevenueCat subscription sync or webhook issue, such as why a paid user lacks access or why a webhook does not update access. It inspects webhook logs, handlers, and app_user_id mapping for that issue, then ends with a written root cause and fix plan. No code changes.</p>
+        </article>
+        <article class="card">
+          <span class="card__n mono">02</span>
           <p class="card__price mono">$1,250</p>
           <h3>Continuity Audit</h3>
           <p>A written look at where paid access can drift in your app, and whether Integration is the right next step. If you start Integration within 30 days, this amount is credited in full.</p>
         </article>
         <article class="card card--recommended">
           <span class="card__badge mono">Recommended</span>
-          <span class="card__n mono">02</span>
+          <span class="card__n mono">03</span>
           <p class="card__price mono">$6,500</p>
           <h3>Integration</h3>
           <p>RevenueCat integration on iPhone and Android, entitlement sync so Supabase users and Stripe web subscriptions share one entitlement, and a sandbox acceptance test suite — the three deliverables above, in your repository. Includes 14 days of email support after acceptance.</p>
         </article>
         <article class="card">
-          <span class="card__n mono">03</span>
+          <span class="card__n mono">04</span>
           <p class="card__price mono">$750 / month</p>
           <h3>Continuity Care</h3>
           <p>Optional ongoing help with entitlements, webhooks, SDK updates, and sandbox tests after Integration. Offered to clients who have already completed that work. Or prepay: 3 months for $2,025, or 12 months for $8,250.</p>
@@ -252,6 +275,7 @@
       <div class="prose">
         <ul class="list list--check">
           <li>The fit check is free: a short email to confirm your stack matches — React and Capacitor, Supabase Auth, Stripe on the web.</li>
+          <li>The Sync &amp; Webhook Diagnostic is $150. Request a Stripe invoice through the <a href="/#contact">fit check form</a> or by emailing <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a>, or order the Basic package on <a href="https://www.fiverr.com/appcontinuity/fix-or-build-stripe-and-revenuecat-web-to-mobile-subscription-sync">Fiverr</a>. The 3-day delivery begins once the required access and test setup are in place. Read-only access is enough. No code changes.</li>
           <li>For the first three good-fit Integration clients, the price is $4,900 instead of $6,500, in exchange for a short case study or quote.</li>
           <li>Integration is paid 50% to start and 50% when we run the sandbox acceptance suite with you.</li>
           <li>Sandbox acceptance guarantee: if the agreed sandbox acceptance tests do not pass because of our work, we keep working at no extra fee or refund the remaining 50%. This does not cover App Store or Play approval, production purchases, or work outside the written scope.</li>
@@ -272,7 +296,11 @@
             </div>
             <div>
               <dt>Can I hire a freelancer to integrate RevenueCat and Stripe?</dt>
-              <dd>Yes. AppContinuity is a solo developer service, which is freelance consulting rather than an agency. The public offers are a free fit check, a Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</dd>
+              <dd>Yes. AppContinuity is a solo developer service, which is freelance consulting rather than an agency. The public offers are a free fit check, a Sync &amp; Webhook Diagnostic at $150, a Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.</dd>
+            </div>
+            <div>
+              <dt>What is the $150 Sync &amp; Webhook Diagnostic?</dt>
+              <dd>It is a fixed-price, 3-day review that traces one Stripe and RevenueCat subscription sync or webhook issue, such as why a paid user lacks access or why a webhook does not update access. It inspects webhook logs, handlers, and app_user_id mapping for that one issue, then ends with a written root cause and fix plan. No code changes. Request a Stripe invoice through the fit check form or by emailing contact@appcontinuity.com, or order the Basic package on Fiverr: https://www.fiverr.com/appcontinuity/fix-or-build-stripe-and-revenuecat-web-to-mobile-subscription-sync. The 3-day delivery begins once the required access and test setup are in place. Read-only access is enough.</dd>
             </div>
             <div>
               <dt>Can you sync Stripe web subscriptions with RevenueCat so the Capacitor app unlocks?</dt>
@@ -299,7 +327,7 @@
   <footer class="foot">
     <a class="loop" href="/">Back to AppContinuity</a>
     <p class="mono small">© 2026 AppContinuity · <a href="/hire/">Hire</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/checklist/">Checklist</a> · <a href="/articles/">Articles</a> · <a href="mailto:contact@appcontinuity.com">contact@appcontinuity.com</a></p>
-    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent service and is not affiliated with them.</p>
+    <p class="small muted">RevenueCat, Stripe, Supabase, Apple, App Store, Google Play and Android are trademarks of their respective owners. AppContinuity is an independent business and a Registered partner in RevenueCat's Services Partner Program. It is not employed by or acting for RevenueCat, and is not affiliated with Stripe, Supabase, Apple or Google.</p>
   </footer>
   <script type="module" src="/src/article.js"></script>
 </body>

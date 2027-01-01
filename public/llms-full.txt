@@ -1,22 +1,23 @@
 # AppContinuity
 
-> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. Public prices are Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
+> AppContinuity is a solo developer service for fixed-scope RevenueCat integration and sandbox acceptance testing in React/Capacitor apps with Supabase Auth and Stripe web billing. The aim is that paid access gives the same answer on web, iPhone and Android. AppContinuity is a Registered RevenueCat Services Partner. Public prices are a Sync & Webhook Diagnostic at $150, Continuity Audit at $1,250, Integration at $6,500, and optional Continuity Care at $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
 
 AppContinuity works with founders who already have a React app wrapped with Capacitor, people signing in with Supabase Auth, and subscriptions selling on the web through Stripe. The work is wiring RevenueCat into the Capacitor app, mapping Supabase users to RevenueCat customers, connecting Stripe web subscriptions to the same entitlement, and handing over a written sandbox suite — purchase, renewal, cancellation, refund, restore and account switching.
 
-Work happens on a branch in the client’s repository, using access they grant and can revoke. Their RevenueCat, App Store Connect, Google Play, Stripe and Supabase accounts stay theirs. AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supabase, Apple or Google.
+Work happens on a branch in the client’s repository, using access they grant and can revoke. Their RevenueCat, App Store Connect, Google Play, Stripe and Supabase accounts stay theirs. AppContinuity is an independent business and a Registered partner in RevenueCat's Services Partner Program. It is not employed by or acting for RevenueCat, and is not affiliated with Stripe, Supabase, Apple or Google.
 
 A free fit check is a short email to confirm the stack matches. It is not a call. Replies go out within 1–2 business days. Only one Integration runs at a time.
 
 ## Hire
 
-- [Hire AppContinuity for RevenueCat and Stripe integration](https://appcontinuity.com/hire/): The page for hiring. Who to hire to integrate RevenueCat into a React Capacitor app, how a solo consultant differs from an agency, how Stripe web subscriptions sync with RevenueCat, who the work is for, public prices, and how the free fit check works.
+- [Hire AppContinuity for RevenueCat and Stripe integration](https://appcontinuity.com/hire/): The page for hiring. Who to hire to integrate RevenueCat into a React Capacitor app, how a solo consultant differs from an agency, how Stripe web subscriptions sync with RevenueCat, who the work is for, public prices including the $150 Sync & Webhook Diagnostic, and how the free fit check works. AppContinuity is a Registered RevenueCat Services Partner.
 
 ## Pricing
 
 Prices published on https://appcontinuity.com/#pricing:
 
 - Fit check: free.
+- Sync & Webhook Diagnostic: $150. A fixed-price, 3-day review that traces one Stripe and RevenueCat subscription sync or webhook issue, such as why a paid user lacks access or why a webhook does not update access. It inspects webhook logs, handlers, and app_user_id mapping for that issue, then ends with a written root cause and fix plan. No code changes. Request a Stripe invoice through the fit check form or by emailing contact@appcontinuity.com, or order the Basic package on Fiverr: https://www.fiverr.com/appcontinuity/fix-or-build-stripe-and-revenuecat-web-to-mobile-subscription-sync. The 3-day delivery begins once the required access and test setup are in place. Read-only access is enough.
 - Continuity Audit: $1,250. A written look at where paid access can drift, and whether Integration is the right next step. If Integration starts within 30 days, this amount is credited in full.
 - Integration: $6,500. RevenueCat integration on iPhone and Android, entitlement sync so Supabase users and Stripe web subscriptions share one entitlement, and a sandbox acceptance test suite, in the client’s repository. Includes 14 days of email support after acceptance. Paid 50% to start and 50% when the sandbox acceptance suite is run together.
 - For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
