@@ -24,6 +24,7 @@ export default defineConfig({
         productchange: resolve(dir, 'articles/product-changes-upgrades-and-downgrades/index.html'),
         pending: resolve(dir, 'articles/pending-purchases-ask-to-buy-and-stripe-incomplete/index.html'),
         trials: resolve(dir, 'articles/free-trials-and-introductory-offers/index.html'),
+        hire: resolve(dir, 'hire/index.html'),
         about: resolve(dir, 'about/index.html'),
         privacy: resolve(dir, 'privacy/index.html'),
         checklist: resolve(dir, 'checklist/index.html'),

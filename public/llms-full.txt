@@ -8,6 +8,10 @@ Work happens on a branch in the client’s repository, using access they grant a
 
 A free fit check is a short email to confirm the stack matches. It is not a call. Replies go out within 1–2 business days. Only one Integration runs at a time.
 
+## Hire
+
+- [Hire AppContinuity for RevenueCat and Stripe integration](https://appcontinuity.com/hire/): The page for hiring. Who to hire to integrate RevenueCat into a React Capacitor app, how a solo consultant differs from an agency, how Stripe web subscriptions sync with RevenueCat, who the work is for, public prices, and how the free fit check works.
+
 ## Pricing
 
 Prices published on https://appcontinuity.com/#pricing:
@@ -44,6 +48,7 @@ Integration does not include a rebuild, a new backend, a move to new accounts, p
 
 ## Optional
 
+- [Hire AppContinuity](https://appcontinuity.com/hire/): The hiring page for this stack, with scope, fit, prices, and hiring FAQ.
 - [About AppContinuity](https://appcontinuity.com/about/): A longer description of the solo developer service, the sandbox acceptance guarantee, and independence from the vendors named above.
 - [Articles index](https://appcontinuity.com/articles/): The eleven technical notes on this stack, plus links to the checklist and the starter repo.
 - [Home](https://appcontinuity.com/): Service overview, process, prices, and the fit-check form.
