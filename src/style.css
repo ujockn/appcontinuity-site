@@ -137,6 +137,7 @@ h3 { font-size: 21px; letter-spacing: -0.015em; }
 .list--x li::before { background: var(--muted); }
 
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 34px; }
+.cards--pricing { grid-template-columns: repeat(2, 1fr); }
 .card { position: relative; padding: 24px 22px 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, background .35s; }
 .card:hover { transform: translateY(-4px); border-color: rgba(124,242,208,.45); background: rgba(12, 22, 30, .75); }
@@ -171,7 +172,7 @@ h3 { font-size: 21px; letter-spacing: -0.015em; }
 }
 .note { margin-top: 26px; color: var(--muted); max-width: 60ch; }
 .note strong { color: var(--ink); font-weight: 600; }
-.list--links a, .note a { color: var(--accent); }
+.list--links a, .note a, .list--check a { color: var(--accent); }
 
 .steps { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 0; counter-reset: s; }
 .steps li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
