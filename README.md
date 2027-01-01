@@ -12,6 +12,7 @@ Deploys to [appcontinuity.com](https://appcontinuity.com) via GitHub Pages.
 
 ## Structure
 - `index.html`: all copy as real HTML (SEO, screen readers); meta + Open Graph
+- `hire/index.html`: crawlable hiring page for RevenueCat and Stripe integration on this stack
 - `src/scene.js`: procedural WebGL world (core entitlement, three platform forms, links, tokens)
 - `src/audio.js`: Web Audio synth sounds (off by default)
 - `src/scramble.js`: glitch text effect (accessible twin text)
@@ -27,6 +28,8 @@ Deploys to [appcontinuity.com](https://appcontinuity.com) via GitHub Pages.
 ## Authoring a new page
 
 Link every new page from pages that are already crawled, on the day it ships. Do not leave a page only reachable from its own URL.
+
+For a new hiring or services page, follow the same crawl rules: register it in `vite.config.js`, link it from the homepage and main navigation, and add it to `public/sitemap.xml`, `public/llms.txt`, and `public/llms-full.txt`.
 
 For a new article:
 

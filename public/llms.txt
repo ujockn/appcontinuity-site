@@ -4,6 +4,10 @@
 
 AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supabase, Apple or Google. A free fit check confirms whether the stack matches. Work happens on a branch in the client’s repository; their vendor accounts stay theirs. Only one Integration runs at a time.
 
+## Hire
+
+- [Hire AppContinuity for RevenueCat and Stripe integration](https://appcontinuity.com/hire/): The page for hiring. AppContinuity is a solo developer consultant you can hire to integrate RevenueCat and Stripe in a React/Capacitor app with Supabase Auth and Stripe web billing, so paid access gives the same answer on web, iPhone and Android. Public prices: Continuity Audit $1,250, Integration $6,500, optional Continuity Care $750/month. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote. Start with a free fit check.
+
 ## Articles
 
 - [Free trials and introductory offers: when a trial should unlock access](https://appcontinuity.com/articles/free-trials-and-introductory-offers/): A started free trial or introductory offer unlocks while the entitlement is active. TRIAL is a free trial and INTRO is a paid introductory price. A cancel during the trial keeps access until EXPIRATION. Stripe trialing is not incomplete. iOS trial copy uses the eligibility check; Android uses subscriptionOptions.
@@ -20,6 +24,7 @@ AppContinuity is independent and is not affiliated with RevenueCat, Stripe, Supa
 
 ## Guides
 
+- [Hire AppContinuity](https://appcontinuity.com/hire/): Who to hire for RevenueCat and Stripe integration in a React/Capacitor app, including fit, public prices, and the free fit check.
 - [Capacitor + RevenueCat + Stripe entitlement checklist](https://appcontinuity.com/checklist/): A free, printable checklist (also a PDF) for identity, Stripe sync, entitlements, restores, webhooks, sandbox cases and offline cache.
 - [Pricing](https://appcontinuity.com/#pricing): Continuity Audit $1,250, Integration $6,500 (50% to start, 50% at the sandbox acceptance suite), and Continuity Care $750/month, with a free fit check first. For the first three good-fit Integration clients, Integration is $4,900 instead of $6,500, in exchange for a short case study or quote.
 - [Capacitor + RevenueCat + Supabase starter](https://github.com/ujockn/capacitor-revenuecat-supabase-starter): A free, MIT-licensed reference that wires logIn with the Supabase user.id, a webhook Edge Function that writes an RLS-protected entitlements table, a server-side access check, and notes on attaching Stripe web subscriptions.

@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://appcontinuity.com/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://appcontinuity.com/hire/</loc>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/about/</loc>
@@ -70,10 +74,10 @@
   </url>
   <url>
     <loc>https://appcontinuity.com/llms.txt</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
   <url>
     <loc>https://appcontinuity.com/llms-full.txt</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>
